@@ -80,6 +80,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
+    "conformance": "node scripts/conformance-report.mjs",
     "test": "npm run build && vitest run",
     "test:ci": "npm run build && npm run typecheck && vitest run --exclude src/sanity.test.ts",
     "prepublishOnly": "npm run test:ci",

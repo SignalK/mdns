@@ -402,7 +402,7 @@ describe('Query', () => {
   })
 
   describe('#_addKnownAnswers()', () => {
-    it('should only include answers > 50% TTL and set isUnique to false', () => {
+    it('[rfc6762-10.2-p11-r1] [rfc6762-7.1-p5-r1] should only include answers > 50% TTL and set isUnique to false', () => {
       const networkInterface = Fake.NetworkInterface()
       const offswitch = Fake.EventEmitter()
       networkInterface.cache = new ExpiringRecordCollection()
@@ -672,7 +672,7 @@ describe('Query', () => {
   })
 
   describe('#_onQuery()', () => {
-    it('should remove duplicate questions from outgoing packet', () => {
+    it('[rfc6762-7.3-p1-r1] should remove duplicate questions from outgoing packet', () => {
       const networkInterface = Fake.NetworkInterface()
       const offswitch = Fake.EventEmitter()
       networkInterface.cache = new ExpiringRecordCollection()

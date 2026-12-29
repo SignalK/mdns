@@ -830,7 +830,7 @@ describe('NetworkInterface', function () {
         return { address, port: 5353, family: 'IPv4', size: 0 }
       }
 
-      it('should take packets from its own network', async () => {
+      it('[rfc6762-11-p2-r1] should take packets from its own network', async () => {
         const networkInterface = await bound()
         const onQuery = sinon.spy()
         networkInterface.on('query', onQuery)
@@ -850,7 +850,7 @@ describe('NetworkInterface', function () {
         expect(onQuery).to.have.been.calledOnce
       })
 
-      it('should drop packets from the networks of other interfaces', async () => {
+      it('[rfc6762-11-p2-r1] should drop packets from the networks of other interfaces', async () => {
         const networkInterface = await bound()
         const onQuery = sinon.spy()
         networkInterface.on('query', onQuery)
@@ -1063,7 +1063,7 @@ describe('NetworkInterface', function () {
       vi.advanceTimersByTime(4000)
     }
 
-    it('should flush a record when four queries for it go unanswered for 10s', () => {
+    it('[rfc6762-10.5-p3-r1] should flush a record when four queries for it go unanswered for 10s', () => {
       const networkInterface = heard()
       const expired = sinon.spy()
       networkInterface.cache.on('expired', expired)
@@ -1091,7 +1091,7 @@ describe('NetworkInterface', function () {
       expect(networkInterface.cache.has(printer)).to.be.true
     })
 
-    it('should keep a record when three queries go unanswered', () => {
+    it('[rfc6762-10.5-p3-r1] should keep a record when three queries go unanswered', () => {
       const networkInterface = heard()
 
       // a lossy network may swallow a live device's answers now and then
@@ -1381,7 +1381,7 @@ describe('NetworkInterface', function () {
       }
     })
 
-    it('should not send packet to a private IPv4 destination on no attached network', function () {
+    it('[rfc6762-11-p6-r1] should not send packet to a private IPv4 destination on no attached network', function () {
       // the host is on 192.168.1.0/24 only (see interfaceAddresses)
       for (const address of ['10.1.2.3', '172.20.0.5', '192.168.99.9']) {
         const { networkInterface, socket } = harness()

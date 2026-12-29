@@ -219,7 +219,7 @@ describe('ResourceRecord', function () {
     })
 
     describe('::fromBuffer', function () {
-      it('TXT-empty.bin', function () {
+      it('[rfc6763-6.1-p7-r1] TXT-empty.bin', function () {
         const wrapper = getFile('TXT-empty.bin')
         const record = ResourceRecord.fromBuffer(wrapper)
 
@@ -364,7 +364,7 @@ describe('ResourceRecord', function () {
           .be.true
       })
 
-      it('should ignore strings without a key (RFC 6763 6.4)', function () {
+      it('[rfc6763-6.4-p1-r1] should ignore strings without a key (RFC 6763 6.4)', function () {
         const record = ResourceRecord.fromBuffer(
           makeRawTXT([Buffer.from('=value'), Buffer.from('key=1')])
         ) as TXTRecord
@@ -372,7 +372,7 @@ describe('ResourceRecord', function () {
         expect(record.txt).to.eql({ key: '1' })
       })
 
-      it('should take only the first copy of a key, in any case (RFC 6763 6.4)', function () {
+      it('[rfc6763-6.4-p10-r1] should take only the first copy of a key, in any case (RFC 6763 6.4)', function () {
         const record = ResourceRecord.fromBuffer(
           makeRawTXT([Buffer.from('Key=1'), Buffer.from('key=2'), Buffer.from('KEY')])
         ) as TXTRecord
@@ -380,7 +380,7 @@ describe('ResourceRecord', function () {
         expect(record.txt).to.eql({ Key: '1' })
       })
 
-      it('should split at the first =', function () {
+      it('[rfc6763-6.5-p1-r1] should split at the first =', function () {
         const record = ResourceRecord.fromBuffer(makeRawTXT([Buffer.from('a=b=c')])) as TXTRecord
 
         expect(record.txt).to.eql({ a: 'b=c' })

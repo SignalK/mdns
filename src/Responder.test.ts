@@ -270,7 +270,7 @@ describe('Responder', () => {
     })
 
     // RFC 6762 8.1: a host probing MUST NOT consult its cache for answers
-    it('should probe even if all records are in the cache', () => {
+    it('[rfc6762-8.1-p5-r1] should probe even if all records are in the cache', () => {
       const { responder, cache, probe } = harness(records, bridgeable)
       const onSuccess = sinon.spy()
 
@@ -282,7 +282,7 @@ describe('Responder', () => {
       expect(onSuccess).to.not.have.been.called
     })
 
-    it('should probe even if the cache holds a conflicting record', () => {
+    it('[rfc6762-8.1-p5-r1] should probe even if the cache holds a conflicting record', () => {
       const { responder, cache, probe } = harness(records, bridgeable)
       const onFail = sinon.spy()
 
@@ -567,7 +567,7 @@ describe('Responder', () => {
       return { first, rest }
     }
 
-    it('should wait for the known answers of a truncated query', () => {
+    it('[rfc6762-7.2-p2-r1] should wait for the known answers of a truncated query', () => {
       const { responder, probe } = harness(records, bridgeable)
       responder.start()
       probe.emit('complete')
@@ -740,7 +740,7 @@ describe('Responder', () => {
       expect(createUnicastResponse).to.not.have.been.called
     })
 
-    it('should always send unicast if packet is from a legacy source', () => {
+    it('[rfc6762-6.7-p1-r1] should always send unicast if packet is from a legacy source', () => {
       const { responder, unicast } = harness(records, bridgeable)
       const createMulticastResponse = sinon.spy(responder as any, 'createMulticastResponse')
       const packet = new Packet()
@@ -755,7 +755,7 @@ describe('Responder', () => {
       expect(unicast.add).to.have.been.calledWithMatch([SRV_1])
     })
 
-    it('should suppress answers in known list if ttl > 0.5 original', () => {
+    it('[rfc6762-7.1-p4-r1] should suppress answers in known list if ttl > 0.5 original', () => {
       const { responder } = harness(records, bridgeable)
       const createMulticastResponse = sinon.spy(responder as any, 'createMulticastResponse')
       const createUnicastResponse = sinon.spy(responder as any, 'createUnicastResponse')
@@ -771,7 +771,7 @@ describe('Responder', () => {
       expect(createUnicastResponse).to.not.have.been.called
     })
 
-    it('should not suppress answers in known list if ttl < 0.5 original', () => {
+    it('[rfc6762-7.1-p4-r2] should not suppress answers in known list if ttl < 0.5 original', () => {
       const { responder } = harness(records, bridgeable)
       const createMulticastResponse = sinon.spy(responder as any, 'createMulticastResponse')
       const createUnicastResponse = sinon.spy(responder as any, 'createUnicastResponse')
@@ -935,7 +935,7 @@ describe('Responder', () => {
       responder.stop()
     })
 
-    it('should hold probes for 5s if too many conflicts', () => {
+    it('[rfc6762-8.1-p9-r1] should hold probes for 5s if too many conflicts', () => {
       const { responder, probe } = harness(records, bridgeable)
       const createProbe = sinon.spy(responder as any, 'createProbe')
 
@@ -956,7 +956,7 @@ describe('Responder', () => {
       responder.stop()
     })
 
-    it('should reset conflict count after 15s', () => {
+    it('[rfc6762-8.1-p9-r1] should reset conflict count after 15s', () => {
       const { responder } = harness(records, bridgeable)
 
       // add a bunch of conflicts
@@ -1082,7 +1082,7 @@ describe('Responder', () => {
       responder.stop()
     })
 
-    it('should announce record updates as often as the first announcement', () => {
+    it('[rfc6762-8.4-p1-r1] should announce record updates as often as the first announcement', () => {
       const { responder, probe, response } = harness(records, bridgeable)
 
       // put into responding state
@@ -1270,7 +1270,7 @@ describe('Responder probing with its own records in the cache', () => {
     responder.stop()
   })
 
-  it('should not rename for a conflicting record it only has in its cache (RFC 6762 8.1)', async () => {
+  it('[rfc6762-8.1-p5-r1] should not rename for a conflicting record it only has in its cache (RFC 6762 8.1)', async () => {
     const intf = loopbackInterface()
 
     // another host used the name earlier and is gone now

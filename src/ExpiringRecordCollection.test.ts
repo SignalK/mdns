@@ -58,7 +58,7 @@ describe('ExpiringRecordCollection', function () {
       expect(collection.size).to.equal(1)
     })
 
-    it('should setToExpire instead of adding if TTL=0', function () {
+    it('[rfc6762-10.1-p3-r1] should setToExpire instead of adding if TTL=0', function () {
       const zero = new SRVRecord({ name: 'TTL=0', ttl: 0 })
       const collection = new ExpiringRecordCollection()
       sinon.stub(collection, 'setToExpire')
@@ -169,7 +169,7 @@ describe('ExpiringRecordCollection', function () {
   })
 
   describe('#setToExpire()', function () {
-    it('should clear timers and delete in 1s', () => {
+    it('[rfc6762-10.1-p3-r1] should clear timers and delete in 1s', () => {
       const collection = new ExpiringRecordCollection([PTR])
 
       collection.setToExpire(PTR)

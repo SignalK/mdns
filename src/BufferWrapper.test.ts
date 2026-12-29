@@ -222,7 +222,7 @@ describe('BufferWrapper', function () {
       expect(() => bytes('8161 00').readFQDN()).to.throw()
     })
 
-    it('should refuse a name longer than 255 octets', function () {
+    it('[rfc6762-AppC-p5-r1] should refuse a name longer than 255 octets', function () {
       const label = (n: number) => n.toString(16).padStart(2, '0') + '61'.repeat(n)
       // 3 * 64 + 62 + 1 (root) = 255 octets
       const longest = label(63).repeat(3) + label(61)
@@ -335,14 +335,14 @@ describe('BufferWrapper', function () {
     ])
     const name = 'Dr\\. Möwe 2.a\\\\b.local.'
 
-    it('should write an escaped dot or backslash as part of its label', function () {
+    it('[rfc6763-4.3-p2-r1] should write an escaped dot or backslash as part of its label', function () {
       const wrapper = new BufferWrapper()
       wrapper.writeFQDN(name)
 
       expect(wrapper.unwrap().toString('hex')).to.equal(wire.toString('hex'))
     })
 
-    it('should escape dots and backslashes inside a label when reading', function () {
+    it('[rfc6763-4.3-p2-r1] should escape dots and backslashes inside a label when reading', function () {
       expect(new BufferWrapper(wire).readFQDN()).to.equal(name)
     })
   })

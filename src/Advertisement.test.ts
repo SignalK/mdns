@@ -712,7 +712,7 @@ describe('Advertisement', () => {
   })
 
   describe('#_makeServiceRecords()', () => {
-    it('should make SRV/TXT/PTR records', () => {
+    it('[rfc6763-6-p2-r1] [rfc6763-7.1-p9-r1] should make SRV/TXT/PTR records', () => {
       const { ad } = harness('_http._tcp', 1234, { name: 'Instance', subtypes: ['_printer'] })
 
       const hostnameResponder = Fake.Responder()
@@ -741,7 +741,7 @@ describe('Advertisement', () => {
       expect(records[5].name).to.equal('_printer._sub._http._tcp.local.')
     })
 
-    it('should put an instance name with a dot on the wire as one label', () => {
+    it('[rfc6763-4.1.1-p3-r1] should put an instance name with a dot on the wire as one label', () => {
       const { ad } = harness('_http._tcp', 1234, { name: 'Dr. Möwe 2', subtypes: ['_printer'] })
       const fullname = 'Dr\\. Möwe 2._http._tcp.local.'
 
@@ -864,7 +864,7 @@ describe('Advertisement', () => {
       return { ad: new Advertisement('_http._tcp', 1234, options), children, created }
     }
 
-    it('should advertise on each interface with an external IPv4 address', () => {
+    it('[rfc6762-14-p1-r1] should advertise on each interface with an external IPv4 address', () => {
       const { ad, created } = fanOut({ name: 'Boat' })
 
       ad.start()

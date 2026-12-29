@@ -425,7 +425,7 @@ describe('Packet', () => {
       expect(packets[0].additionals).to.eql([first])
     })
 
-    it('should send a record bigger than the limit alone', () => {
+    it('[rfc6762-17-p3-r1] [rfc6762-17-p5-r1] should send a record bigger than the limit alone', () => {
       const huge = txt(service, 7)
       const A = new ARecord({ name: host, address: '192.168.1.5' })
 
@@ -439,7 +439,7 @@ describe('Packet', () => {
       expect(packets[1].toBuffer().length).to.be.above(MAX_PACKET_SIZE)
     })
 
-    it('should send the known answers that do not fit after the question, with TC set', () => {
+    it('[rfc6762-7.2-p1-r1] [rfc6762-18.5-p1-r1] should send the known answers that do not fit after the question, with TC set', () => {
       const question = new QueryRecord({ name: '_http._tcp.local.', qtype: RType.PTR })
       const packet = new Packet()
       packet.setQuestions([question])
@@ -500,7 +500,7 @@ describe('Packet', () => {
       expect(questions).to.eql(manyQuestions.slice(0, questions.length))
     })
 
-    it('should cut a legacy unicast response to one packet with TC set', () => {
+    it('[rfc6762-18.5-p3-r1] should cut a legacy unicast response to one packet with TC set', () => {
       const question = new QueryRecord({ name: host, qtype: RType.AAAA })
 
       const packet = new Packet()
@@ -679,7 +679,7 @@ describe('Packet', () => {
     const strings = (...strs: string[]) =>
       Buffer.concat(strs.map((str) => Buffer.concat([Buffer.from([str.length]), Buffer.from(str)])))
 
-    it('should read an NSEC record with a second window and the record after it', () => {
+    it('[rfc6762-6.1-p12-r1] should read an NSEC record with a second window and the record after it', () => {
       const nsec = Buffer.concat([
         fqdn('h.local.'),
         Buffer.from([0, 4, 0x40, 0, 0, 0x08]), // window 0: A, AAAA
@@ -713,7 +713,7 @@ describe('Packet', () => {
       expect(packet.answers[0]).to.include({ name: 'h.local.', address: '192.168.1.7' })
     })
 
-    it('should drop a malformed NSEC record, but not the packet (RFC 6762 6.1)', () => {
+    it('[rfc6762-6.1-p12-r1] should drop a malformed NSEC record, but not the packet (RFC 6762 6.1)', () => {
       const nsec = Buffer.concat([fqdn('h.local.'), Buffer.from([0, 40]), Buffer.alloc(40)])
       const packet = response(['h.local.', RType.NSEC, nsec], A)
 
