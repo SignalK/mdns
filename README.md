@@ -97,6 +97,24 @@ const { answer, related } = await MulticastDNS.query<SRVRecord>(
 | TXT value              | string, number, boolean or Buffer                                                                   |
 | TXT size               | at most 255 bytes per entry and 1300 bytes in total                                                 |
 
+## RFC conformance
+
+Each requirement of the two RFCs has an id and is tied to the tests that check it.
+
+<!-- conformance:start -->
+
+| RFC                                                   | Progress          | Covered    | Known gaps | Untested | Deviations                                            |
+| ----------------------------------------------------- | ----------------- | ---------- | ---------- | -------- | ----------------------------------------------------- |
+| [6762](https://www.rfc-editor.org/rfc/rfc6762) mDNS   | ████████░░ 84.8 % | 168 of 198 | 25         | 5        | [2](docs/conformance/README.md#deliberate-deviations) |
+| [6763](https://www.rfc-editor.org/rfc/rfc6763) DNS-SD | █████████░ 92.1 % | 35 of 38   | 3          | 0        | 0                                                     |
+
+<!-- conformance:end -->
+
+The [conformance overview](docs/conformance/README.md) lists every section and the
+[known gaps](docs/conformance/README.md#known-gaps). Where the library does not follow a
+recommendation on purpose, the [deliberate deviations](docs/conformance/README.md#deliberate-deviations)
+give the reason. `npm run conformance` updates the overview and the table above.
+
 ## Development
 
 ```

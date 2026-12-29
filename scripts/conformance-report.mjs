@@ -3,7 +3,8 @@
 //
 // Reads docs/conformance/rfc6762.json and rfc6763.json, scans src/*.test.ts for
 // tests whose title carries an id like [rfc6762-8.1-p3-r1], prints the progress
-// and writes docs/conformance/README.md.
+// writes docs/conformance/README.md
+// and the overview table in README.md.
 //
 //   node scripts/conformance-report.mjs          report, exit 1 on inconsistencies
 //   node scripts/conformance-report.mjs --sync   also rewrite the "tests" lists of the matrices
@@ -210,6 +211,41 @@ for (const { rfc, stats, total, lists } of results) {
 }
 
 fs.writeFileSync(path.join(docs, 'README.md'), md)
+
+// The overview in the main README. Padded the way Prettier formats tables, so
+// that a fresh report passes "prettier --check".
+const table = [
+  ['RFC', 'Progress', 'Covered', 'Known gaps', 'Untested', 'Deviations'],
+  ...results.map(({ rfc, total }) => {
+    const percent = pct(total)
+    const filled = Math.round(Number(percent) / 10)
+    return [
+      `[${rfc}](https://www.rfc-editor.org/rfc/rfc${rfc}) ${rfc === 6762 ? 'mDNS' : 'DNS-SD'}`,
+      `${'█'.repeat(filled)}${'░'.repeat(10 - filled)} ${percent} %`,
+      `${total.covered} of ${total.requirements - total.deviation}`,
+      String(total.gap),
+      String(total.uncovered),
+      total.deviation
+        ? `[${total.deviation}](docs/conformance/README.md#deliberate-deviations)`
+        : '0'
+    ]
+  })
+]
+const widths = table[0].map((_, i) => Math.max(...table.map((r) => r[i].length)))
+const line = (cells) => `| ${cells.map((c, i) => c.padEnd(widths[i])).join(' | ')} |`
+const overview = [line(table[0]), line(widths.map((w) => '-'.repeat(w)))]
+  .concat(table.slice(1).map(line))
+  .join('\n')
+
+const readmePath = path.join(root, 'README.md')
+const readme = fs.readFileSync(readmePath, 'utf8')
+const block = /(<!-- conformance:start -->\n\n)[\s\S]*?(\n\n<!-- conformance:end -->)/
+if (!block.test(readme)) errors.push('README.md: the conformance markers are missing')
+else
+  fs.writeFileSync(
+    readmePath,
+    readme.replace(block, (_, start, end) => start + overview + end)
+  )
 
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):`)
