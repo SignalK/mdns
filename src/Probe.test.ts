@@ -116,7 +116,7 @@ describe('Probe', function () {
   })
 
   describe('#_send()', function () {
-    it('should finish after 3 probes and 750ms', () => {
+    it('[rfc6762-8.1-p4-r1] should finish after 3 probes and 750ms', () => {
       const probe = new Probe(intf, offswitch)
       sinon.spy(probe, '_complete')
 
@@ -269,7 +269,7 @@ describe('Probe', function () {
     })
 
     // RFC 6762 section 8.2.1: records are sorted by class, then type, then rdata
-    it('should sort by class, type and rdata before comparing records', function () {
+    it('[rfc6762-8.2-p5-r1] should sort by class, type and rdata before comparing records', function () {
       const probe = new Probe(intf, offswitch)
       sinon.stub(probe, '_recordsHaveConflict')
 
@@ -287,7 +287,7 @@ describe('Probe', function () {
       expect(probe._recordsHaveConflict).to.have.been.calledWith([A1, A2, T], [A1, A2, T]) // <-- sorted
     })
 
-    it('should deal with multiple groups / multiple names', function () {
+    it('[rfc6762-8.2.1-p1-r1] should deal with multiple groups / multiple names', function () {
       const probe = new Probe(intf, offswitch)
       probe.add([A, B])
 
@@ -353,11 +353,11 @@ describe('Probe', function () {
 
     const probe = new Probe(intf, offswitch)
 
-    it('should be true if incoming records list runs out second', function () {
+    it('[rfc6762-8.2.1-p3-r1] should be true if incoming records list runs out second', function () {
       expect(probe._recordsHaveConflict([A1], [A1, X])).to.be.true
     })
 
-    it('should be false if incoming records list runs out first', function () {
+    it('[rfc6762-8.2.1-p3-r1] should be false if incoming records list runs out first', function () {
       expect(probe._recordsHaveConflict([A1, X], [A1])).to.be.false
     })
 
@@ -381,12 +381,12 @@ describe('Probe', function () {
       const AAAA_LOW = new AAAARecord({ name: 'A', address: '::1' })
       const AAAA_HIGH = new AAAARecord({ name: 'A', address: 'ffff::9' })
 
-      it('should lose if the first difference is earlier, whatever the later ones say', function () {
+      it('[rfc6762-8.2.1-p3-r1] should lose if the first difference is earlier, whatever the later ones say', function () {
         // A differs first and ours is earlier (lost); AAAA differs later and ours is later
         expect(probe._recordsHaveConflict([A_LOW, AAAA_HIGH], [A_HIGH, AAAA_LOW])).to.be.true
       })
 
-      it('should win if the first difference is later, whatever the later ones say', function () {
+      it('[rfc6762-8.2.1-p3-r1] should win if the first difference is later, whatever the later ones say', function () {
         // A differs first and ours is later (won); AAAA differs later and ours is earlier
         expect(probe._recordsHaveConflict([A_HIGH, AAAA_LOW], [A_LOW, AAAA_HIGH])).to.be.false
       })
@@ -398,7 +398,7 @@ describe('Probe', function () {
       // old (last difference decides) rule would still agree with each other, so
       // what matters is agreement with the RFC, which is what other
       // implementations such as Avahi and Bonjour follow.
-      it('should agree with the RFC rule for all combinations of records', function () {
+      it('[rfc6762-8.2-p5-r1] should agree with the RFC rule for all combinations of records', function () {
         // ascending by class, type and rdata
         const pool = [
           A_LOW,
@@ -439,7 +439,7 @@ describe('Probe', function () {
         }
       })
 
-      it('should skip equal records and decide on the first difference', function () {
+      it('[rfc6762-8.2-p5-r1] should skip equal records and decide on the first difference', function () {
         expect(probe._recordsHaveConflict([A_LOW, AAAA_LOW], [A_LOW, AAAA_HIGH])).to.be.true
         expect(probe._recordsHaveConflict([A_LOW, AAAA_HIGH], [A_LOW, AAAA_LOW])).to.be.false
       })

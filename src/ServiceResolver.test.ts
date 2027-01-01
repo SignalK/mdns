@@ -93,7 +93,7 @@ describe('ServiceResolver', () => {
       })
     })
 
-    it('should report an instance name with a dot unescaped', () => {
+    it('[rfc6763-4.3-p2-r1] should report an instance name with a dot unescaped', () => {
       const { resolver } = harness('Dr\\. Möwe 2._http._tcp.local.')
 
       expect(resolver.service().name).to.equal('Dr. Möwe 2')

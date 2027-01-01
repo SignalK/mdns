@@ -59,7 +59,7 @@ describe('Browser', function () {
       harness(['_http', '_tcp'])
     })
 
-    it('should be ok with service enumerators (no throw)', function () {
+    it('[rfc6763-9-p3-r1] should be ok with service enumerators (no throw)', function () {
       harness('_services._dns-sd._udp')
     })
 
@@ -160,7 +160,7 @@ describe('Browser', function () {
       expect(browser.list()).to.eql([service])
     })
 
-    it('should return service types that are currently active', function () {
+    it('[rfc6763-9-p3-r1] should return service types that are currently active', function () {
       const { browser } = harness('_services._dns-sd._udp')
 
       const recordName = '_http._tcp.local.'
@@ -202,7 +202,7 @@ describe('Browser', function () {
       })
     })
 
-    it('should query for service subtypes', function () {
+    it('[rfc6763-7.1-p9-r1] should query for service subtypes', function () {
       const { browser, query } = harness('_http._tcp,subtype')
 
       ;(browser as any)._startQuery()
@@ -224,7 +224,7 @@ describe('Browser', function () {
       })
     })
 
-    it('should query for available service types', function () {
+    it('[rfc6763-9-p3-r1] should query for available service types', function () {
       const { browser, query } = harness('_services._dns-sd._udp')
 
       ;(browser as any)._startQuery()

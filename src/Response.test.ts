@@ -246,7 +246,7 @@ describe('MulticastResponse', () => {
       expect(output.answers).to.eql([A]) // <-- B suppressed
     })
 
-    it('should do 250ms for defensive responses & 1s for others', () => {
+    it('[rfc6762-6-p17-r1] should do 250ms for defensive responses & 1s for others', () => {
       const packet = new Packet()
       packet.answers = [A]
 

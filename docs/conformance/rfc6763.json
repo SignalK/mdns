@@ -1,0 +1,1075 @@
+{
+  "rfc": 6763,
+  "idScheme": "rfc<NNNN>-<section>-p<paragraph>-r<k>; paragraph = Nth blank-line separated paragraph of the section in the RFC text (section headings and page breaks removed); -info entries summarise paragraphs without a rule",
+  "findings": {
+    "F-23": "Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC.",
+    "new-7": "A service without a TXT record is never reported as resolved.",
+    "new-8": "SRV priority and weight are ignored."
+  },
+  "entries": [
+    {
+      "id": "rfc6763-1-info",
+      "section": "1",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-2-info",
+      "section": "2",
+      "paragraphs": [1],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-3-info",
+      "section": "3",
+      "paragraphs": [1, 2, 3, 4, 5, 6],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-4-info",
+      "section": "4",
+      "paragraphs": [1, 2, 3, 4],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-4.1-info",
+      "section": "4.1",
+      "paragraphs": [1, 2, 4, 5],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-4.1.1-info",
+      "section": "4.1.1",
+      "paragraphs": [5, 6],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-4.1.1-p1-r1",
+      "section": "4.1.1",
+      "paragraph": 1,
+      "summary": "rejects every ASCII control character",
+      "level": "MUST NOT",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": ["validate.rfc.test.ts :: rejects every ASCII control character"]
+    },
+    {
+      "id": "rfc6763-4.1.1-p2-r1",
+      "section": "4.1.1",
+      "paragraph": 2,
+      "summary": "lets the user choose the instance name",
+      "level": "SHOULD",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": ["rfc6763.discovery.test.ts :: lets the user choose the instance name"]
+    },
+    {
+      "id": "rfc6763-4.1.1-p2-r2",
+      "section": "4.1.1",
+      "paragraph": 2,
+      "summary": "works without being given an instance name",
+      "level": "SHOULD",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": ["rfc6763.discovery.test.ts :: works without being given an instance name"]
+    },
+    {
+      "id": "rfc6763-4.1.1-p3-r1",
+      "section": "4.1.1",
+      "paragraph": 3,
+      "summary": "should put an instance name with a dot on the wire as one label",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "Advertisement.test.ts :: should put an instance name with a dot on the wire as one label",
+        "rfc6763.discovery.test.ts :: writes an instance name with dots and spaces as one label"
+      ]
+    },
+    {
+      "id": "rfc6763-4.1.1-p4-r1",
+      "section": "4.1.1",
+      "paragraph": 4,
+      "summary": "accepts 63 bytes and rejects 64",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "validate.rfc.test.ts :: accepts 63 bytes and rejects 64",
+        "validate.rfc.test.ts :: counts bytes, not characters"
+      ]
+    },
+    {
+      "id": "rfc6763-4.1.2-p1-r1",
+      "section": "4.1.2",
+      "paragraph": 1,
+      "summary": "answers a PTR query for <Service>.<Domain> with the Service Instance Name <Instance>.<Service>.<Domain>",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: answers a PTR query for <Service>.<Domain> with the Service Instance Name <Instance>.<Service>.<Domain>"
+      ]
+    },
+    {
+      "id": "rfc6763-4.1-p3-r1",
+      "section": "4.1",
+      "paragraph": 3,
+      "summary": "answers a PTR query for <Service>.<Domain> with the Service Instance Name <Instance>.<Service>.<Domain>",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: answers a PTR query for <Service>.<Domain> with the Service Instance Name <Instance>.<Service>.<Domain>"
+      ]
+    },
+    {
+      "id": "rfc6763-4.1.3-info",
+      "section": "4.1.3",
+      "paragraphs": [1, 2, 4],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-4.1.3-p3-r1",
+      "section": "4.1.3",
+      "paragraph": 3,
+      "summary": "writes an instance name as precomposed UTF-8 (NFC) even when it was given decomposed",
+      "level": "MAY",
+      "applicability": "gap",
+      "finding": "F-23",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: writes an instance name as precomposed UTF-8 (NFC) even when it was given decomposed"
+      ]
+    },
+    {
+      "id": "rfc6763-4.2-info",
+      "section": "4.2",
+      "paragraphs": [1, 2, 3, 4],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-4.3-info",
+      "section": "4.3",
+      "paragraphs": [3],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-4.3-p1-r1",
+      "section": "4.3",
+      "paragraph": 1,
+      "summary": "writes an instance name with dots and spaces as one label",
+      "level": "MUST",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: writes an instance name with dots and spaces as one label"
+      ]
+    },
+    {
+      "id": "rfc6763-4.3-p2-r1",
+      "section": "4.3",
+      "paragraph": 2,
+      "summary": "should write an escaped dot or backslash as part of its label",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "BufferWrapper.test.ts :: should escape dots and backslashes inside a label when reading",
+        "BufferWrapper.test.ts :: should write an escaped dot or backslash as part of its label",
+        "ServiceResolver.test.ts :: should report an instance name with a dot unescaped",
+        "rfc6763.discovery.test.ts :: finds an instance by its PTR record and resolves its host, port, addresses and TXT data"
+      ]
+    },
+    {
+      "id": "rfc6763-5-info",
+      "section": "5",
+      "paragraphs": [2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-5-p1-r1",
+      "section": "5",
+      "paragraph": 1,
+      "summary": "finds an instance by its PTR record and resolves its host, port, addresses and TXT data",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: finds an instance by its PTR record and resolves its host, port, addresses and TXT data"
+      ]
+    },
+    {
+      "id": "rfc6763-5-p3-r1",
+      "section": "5",
+      "paragraph": 3,
+      "summary": "uses the SRV record with the lowest priority, and picks among equals by weight",
+      "level": "MUST",
+      "applicability": "gap",
+      "finding": "new-8",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: uses the SRV record with the lowest priority, and picks among equals by weight"
+      ]
+    },
+    {
+      "id": "rfc6763-6-info",
+      "section": "6",
+      "paragraphs": [1, 3],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.1-info",
+      "section": "6.1",
+      "paragraphs": [1, 2, 3, 5, 8],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.1-p4-r1",
+      "section": "6.1",
+      "paragraph": 4,
+      "summary": "accepts a \"key=value\" string of 255 bytes and rejects 256",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "validate.rfc.test.ts :: accepts a \"key=value\" string of 255 bytes and rejects 256",
+        "validate.rfc.test.ts :: applies the same limit to a key without a value"
+      ]
+    },
+    {
+      "id": "rfc6763-6.1-p6-r1",
+      "section": "6.1",
+      "paragraph": 6,
+      "summary": "always has a TXT record, and without data it holds a single zero byte, not no strings",
+      "level": "MUST NOT",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: always has a TXT record, and without data it holds a single zero byte, not no strings"
+      ]
+    },
+    {
+      "id": "rfc6763-6.1-p7-r1",
+      "section": "6.1",
+      "paragraph": 7,
+      "summary": "TXT-empty.bin",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": ["ResourceRecord.test.ts :: TXT-empty.bin"]
+    },
+    {
+      "id": "rfc6763-6.1-p9-r1",
+      "section": "6.1",
+      "paragraph": 9,
+      "summary": "takes a service with no TXT record as one with an empty TXT record",
+      "level": "informational",
+      "applicability": "gap",
+      "finding": "new-7",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: takes a service with no TXT record as one with an empty TXT record"
+      ]
+    },
+    {
+      "id": "rfc6763-6-p2-r1",
+      "section": "6",
+      "paragraph": 2,
+      "summary": "should make SRV/TXT/PTR records",
+      "level": "MUST",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "Advertisement.test.ts :: should make SRV/TXT/PTR records",
+        "rfc6763.discovery.test.ts :: always has a TXT record, and without data it holds a single zero byte, not no strings"
+      ]
+    },
+    {
+      "id": "rfc6763-6.2-info",
+      "section": "6.2",
+      "paragraphs": [1, 2, 3, 5, 6],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.2-p4-r1",
+      "section": "6.2",
+      "paragraph": 4,
+      "summary": "accepts a record of 1300 bytes and rejects 1301",
+      "level": "SHOULD NOT",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": ["validate.rfc.test.ts :: accepts a record of 1300 bytes and rejects 1301"]
+    },
+    {
+      "id": "rfc6763-6.3-info",
+      "section": "6.3",
+      "paragraphs": [1, 4, 5, 6, 7, 8],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.3-p2-r1",
+      "section": "6.3",
+      "paragraph": 2,
+      "summary": "finds an instance by its PTR record and resolves its host, port, addresses and TXT data",
+      "level": "MUST",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: finds an instance by its PTR record and resolves its host, port, addresses and TXT data"
+      ]
+    },
+    {
+      "id": "rfc6763-6.3-p3-r1",
+      "section": "6.3",
+      "paragraph": 3,
+      "summary": "does not repeat the host name or the port in the TXT record",
+      "level": "MUST NOT",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: does not repeat the host name or the port in the TXT record"
+      ]
+    },
+    {
+      "id": "rfc6763-6.4-info",
+      "section": "6.4",
+      "paragraphs": [3, 4, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.4-p1-r1",
+      "section": "6.4",
+      "paragraph": 1,
+      "summary": "should ignore strings without a key (RFC 6763 6.4)",
+      "level": "MUST",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "ResourceRecord.test.ts :: should ignore strings without a key (RFC 6763 6.4)",
+        "validate.rfc.test.ts :: rejects an empty key"
+      ]
+    },
+    {
+      "id": "rfc6763-6.4-p2-r1",
+      "section": "6.4",
+      "paragraph": 2,
+      "summary": "Rule of this paragraph (begins \"The key SHOULD be no more than ...\")",
+      "level": "SHOULD",
+      "applicability": "not-applicable",
+      "reason": "Applies to authors of a service profile; the library accepts longer keys.",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.4-p5-r1",
+      "section": "6.4",
+      "paragraph": 5,
+      "summary": "accepts every printable US-ASCII character but \"=\"",
+      "level": "MUST",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "validate.rfc.test.ts :: accepts every printable US-ASCII character but \"=\"",
+        "validate.rfc.test.ts :: rejects characters outside printable US-ASCII"
+      ]
+    },
+    {
+      "id": "rfc6763-6.4-p9-r1",
+      "section": "6.4",
+      "paragraph": 9,
+      "summary": "refuses a TXT record that holds one key twice, in any case",
+      "level": "SHOULD NOT",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: refuses a TXT record that holds one key twice, in any case"
+      ]
+    },
+    {
+      "id": "rfc6763-6.4-p10-r1",
+      "section": "6.4",
+      "paragraph": 10,
+      "summary": "should take only the first copy of a key, in any case (RFC 6763 6.4)",
+      "level": "MUST",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "ResourceRecord.test.ts :: should take only the first copy of a key, in any case (RFC 6763 6.4)"
+      ]
+    },
+    {
+      "id": "rfc6763-6.5-info",
+      "section": "6.5",
+      "paragraphs": [2, 3, 4],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.5-p1-r1",
+      "section": "6.5",
+      "paragraph": 1,
+      "summary": "should split at the first =",
+      "level": "MUST NOT",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": ["ResourceRecord.test.ts :: should split at the first ="]
+    },
+    {
+      "id": "rfc6763-6.5-p5-r1",
+      "section": "6.5",
+      "paragraph": 5,
+      "summary": "Rule of this paragraph (begins \"Authors defining DNS-SD profiles SHOULD NOT generically ...\")",
+      "level": "SHOULD NOT",
+      "applicability": "not-applicable",
+      "reason": "Applies to authors of a service profile.",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.6-info",
+      "section": "6.6",
+      "paragraphs": [1, 2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.7-info",
+      "section": "6.7",
+      "paragraphs": [2, 3],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.7-p1-r1",
+      "section": "6.7",
+      "paragraph": 1,
+      "summary": "Rule of this paragraph (begins \"It is recommended that authors defining DNS-SD ...\")",
+      "level": "SHOULD",
+      "applicability": "not-applicable",
+      "reason": "Applies to authors of a service profile (txtvers is a convention of the profile).",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-6.8-info",
+      "section": "6.8",
+      "paragraphs": [1, 2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-7-info",
+      "section": "7",
+      "paragraphs": [1, 2, 3, 5, 8, 9, 10, 11, 12, 13, 14],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-7.1-info",
+      "section": "7.1",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-7.1-p7-r1",
+      "section": "7.1",
+      "paragraph": 7,
+      "summary": "advertises a subtype with a second PTR record that names the same instance",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: advertises a subtype with a second PTR record that names the same instance"
+      ]
+    },
+    {
+      "id": "rfc6763-7.1-p9-r1",
+      "section": "7.1",
+      "paragraph": 9,
+      "summary": "should make SRV/TXT/PTR records",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "Advertisement.test.ts :: should make SRV/TXT/PTR records",
+        "Browser.test.ts :: should query for service subtypes",
+        "rfc6763.discovery.test.ts :: advertises a subtype with a second PTR record that names the same instance"
+      ]
+    },
+    {
+      "id": "rfc6763-7.2-info",
+      "section": "7.2",
+      "paragraphs": [1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-7.2-p5-r1",
+      "section": "7.2",
+      "paragraph": 5,
+      "summary": "advertises the longest names: a 15 character service name and a 63 byte instance",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: advertises the longest names: a 15 character service name and a 63 byte instance"
+      ]
+    },
+    {
+      "id": "rfc6763-7.2-p6-r1",
+      "section": "7.2",
+      "paragraph": 6,
+      "summary": "advertises the longest names: a 15 character service name and a 63 byte instance",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: advertises the longest names: a 15 character service name and a 63 byte instance"
+      ]
+    },
+    {
+      "id": "rfc6763-7-p4-r1",
+      "section": "7",
+      "paragraph": 4,
+      "summary": "accepts only _tcp and _udp",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": ["validate.rfc.test.ts :: accepts only _tcp and _udp"]
+    },
+    {
+      "id": "rfc6763-7-p6-r1",
+      "section": "7",
+      "paragraph": 6,
+      "summary": "accepts a single letter",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "validate.rfc.test.ts :: accepts 15 characters after the underscore",
+        "validate.rfc.test.ts :: accepts a single letter",
+        "validate.rfc.test.ts :: accepts letters, digits and hyphens",
+        "validate.rfc.test.ts :: rejects a leading or trailing hyphen",
+        "validate.rfc.test.ts :: rejects a lone underscore",
+        "validate.rfc.test.ts :: rejects a name without a letter",
+        "validate.rfc.test.ts :: rejects adjacent hyphens",
+        "validate.rfc.test.ts :: rejects more than 15 characters",
+        "validate.rfc.test.ts :: rejects other characters"
+      ]
+    },
+    {
+      "id": "rfc6763-7-p7-r1",
+      "section": "7",
+      "paragraph": 7,
+      "summary": "answers a service query whatever the case of the name",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: answers a service query whatever the case of the name"
+      ]
+    },
+    {
+      "id": "rfc6763-8-info",
+      "section": "8",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-8-p9-r1",
+      "section": "8",
+      "paragraph": 9,
+      "summary": "Rule of this paragraph (begins \"Note: When used with Multicast DNS [RFC6762], ...\")",
+      "level": "MUST NOT",
+      "applicability": "not-applicable",
+      "reason": "Flagship naming is not implemented by this library.",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-9-info",
+      "section": "9",
+      "paragraphs": [1, 2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-9-p3-r1",
+      "section": "9",
+      "paragraph": 3,
+      "summary": "should be ok with service enumerators (no throw)",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "Browser.test.ts :: should be ok with service enumerators (no throw)",
+        "Browser.test.ts :: should query for available service types",
+        "Browser.test.ts :: should return service types that are currently active",
+        "rfc6763.discovery.test.ts :: answers a PTR query for _services._dns-sd._udp.<Domain> with the two-label service name and the domain"
+      ]
+    },
+    {
+      "id": "rfc6763-10-info",
+      "section": "10",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-11-info",
+      "section": "11",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-11-p15-r1",
+      "section": "11",
+      "paragraph": 15,
+      "summary": "Rule of this paragraph (begins \"Address-derived Domain Enumeration queries SHOULD NOT be ...\")",
+      "level": "SHOULD NOT",
+      "applicability": "not-applicable",
+      "reason": "Domain Enumeration (section 11) is not implemented by this library.",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-12-info",
+      "section": "12",
+      "paragraphs": [1, 4],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-12.1-info",
+      "section": "12.1",
+      "paragraphs": [2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-12.1-p1-r1",
+      "section": "12.1",
+      "paragraph": 1,
+      "summary": "adds the SRV and TXT records and the A and AAAA records of the target to a PTR answer",
+      "level": "SHOULD",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: adds the SRV and TXT records and the A and AAAA records of the target to a PTR answer"
+      ]
+    },
+    {
+      "id": "rfc6763-12-p2-r1",
+      "section": "12",
+      "paragraph": 2,
+      "summary": "adds the SRV and TXT records and the A and AAAA records of the target to a PTR answer",
+      "level": "SHOULD",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: adds the SRV and TXT records and the A and AAAA records of the target to a PTR answer"
+      ]
+    },
+    {
+      "id": "rfc6763-12.2-info",
+      "section": "12.2",
+      "paragraphs": [2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-12.2-p1-r1",
+      "section": "12.2",
+      "paragraph": 1,
+      "summary": "adds the A and AAAA records of the target to an SRV answer",
+      "level": "SHOULD",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: adds the A and AAAA records of the target to an SRV answer"
+      ]
+    },
+    {
+      "id": "rfc6763-12-p3-r1",
+      "section": "12",
+      "paragraph": 3,
+      "summary": "Rule of this paragraph (begins \"Note that while servers SHOULD add these ...\")",
+      "level": "SHOULD",
+      "applicability": "not-applicable",
+      "reason": "Describes what a client does with additional records; covered by rfc6763-12-p5-r1.",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-12.3-info",
+      "section": "12.3",
+      "paragraphs": [1],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-12.4-info",
+      "section": "12.4",
+      "paragraphs": [1],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-12-p5-r1",
+      "section": "12",
+      "paragraph": 5,
+      "summary": "still resolves without the additional records, by asking for SRV and TXT itself",
+      "level": "MUST",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: still resolves without the additional records, by asking for SRV and TXT itself"
+      ]
+    },
+    {
+      "id": "rfc6763-13-info",
+      "section": "13",
+      "paragraphs": [1, 2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-13.1-info",
+      "section": "13.1",
+      "paragraphs": [1, 2, 3],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-13.2-info",
+      "section": "13.2",
+      "paragraphs": [1, 2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-13.3-info",
+      "section": "13.3",
+      "paragraphs": [1, 2],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-14-info",
+      "section": "14",
+      "paragraphs": [1, 3],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-14-p2-r1",
+      "section": "14",
+      "paragraph": 2,
+      "summary": "gives the address of the target in an AAAA record as well as an A record",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6763.discovery.test.ts :: gives the address of the target in an AAAA record as well as an A record"
+      ]
+    },
+    {
+      "id": "rfc6763-15-info",
+      "section": "15",
+      "paragraphs": [1, 2, 3],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-16-info",
+      "section": "16",
+      "paragraphs": [1, 2, 3, 4],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-17-info",
+      "section": "17",
+      "paragraphs": [1],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-18.1-info",
+      "section": "18.1",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-18.2-info",
+      "section": "18.2",
+      "paragraphs": [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+        26, 27
+      ],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-AppA-info",
+      "section": "AppA",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-AppB-info",
+      "section": "AppB",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-AppC-info",
+      "section": "AppC",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-AppD-info",
+      "section": "AppD",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-AppE-info",
+      "section": "AppE",
+      "paragraphs": [1, 2, 3, 4],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-AppF-info",
+      "section": "AppF",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    },
+    {
+      "id": "rfc6763-AppG-info",
+      "section": "AppG",
+      "paragraphs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+      "summary": "Explanatory text without a testable rule",
+      "level": "informational",
+      "applicability": "not-applicable",
+      "reason": "informational",
+      "reviewed": true,
+      "tests": []
+    }
+  ]
+}
