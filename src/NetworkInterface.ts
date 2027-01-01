@@ -340,6 +340,17 @@ export class NetworkInterface extends EventEmitter {
     })
   }
 
+  /**
+   * Packets leave with IP TTL (IPv6: hop limit) 255 (RFC 6762, section 11), so
+   * that a receiver can tell they were not routed. Node keeps the unicast and
+   * the multicast value apart: setTTL() for unicast, setMulticastTTL() for
+   * multicast, in both families.
+   */
+  protected _setHopLimit(socket: dgram.Socket) {
+    socket.setTTL(255)
+    socket.setMulticastTTL(255)
+  }
+
   protected createSocket(type: dgram.SocketType) {
     //console.log(`Creating socket...`);
     // IPv6-only, so IPv4 group traffic is not received twice as mapped addresses
@@ -370,7 +381,7 @@ export class NetworkInterface extends EventEmitter {
         // responders on the same machine. IP_MULTICAST_LOOP might default to
         // true so this may be redundant on some platforms.
         socket.setMulticastLoopback(true)
-        socket.setTTL(255)
+        this._setHopLimit(socket)
 
         this._followAddress()
         this._joinGroup(socket)
@@ -441,7 +452,7 @@ export class NetworkInterface extends EventEmitter {
       socket.on('listening', () => {
         isPending = false
         socket.setMulticastLoopback(true)
-        socket.setMulticastTTL(255)
+        this._setHopLimit(socket)
 
         this._joinGroup(socket)
         this._sockets.push(socket)

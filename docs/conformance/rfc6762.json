@@ -2,7 +2,6 @@
   "rfc": 6762,
   "idScheme": "rfc<NNNN>-<section>-p<paragraph>-r<k>; paragraph = Nth blank-line separated paragraph of the section in the RFC text (section headings and page breaks removed); -info entries summarise paragraphs without a rule",
   "findings": {
-    "F-06": "The IP TTL / hop limit of 255 is only set for some of the packets sent.",
     "F-07": "A named interface drops multicast packets whose source address is outside its own subnets.",
     "F-11": "Responses without the AA bit are dropped, although the bit must be ignored.",
     "F-13": "A record that another responder sends with less than half of our TTL is not announced again.",
@@ -2141,9 +2140,7 @@
       "paragraph": 1,
       "summary": "sets the IP TTL of everything it sends to 255, multicast and unicast, on IPv4 and IPv6",
       "level": "SHOULD",
-      "applicability": "gap",
-      "finding": "F-06",
-      "fixedOnBranch": "fix/ip-ttl-255",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.interface.test.ts :: sets the IP TTL of everything it sends to 255, multicast and unicast, on IPv4 and IPv6"

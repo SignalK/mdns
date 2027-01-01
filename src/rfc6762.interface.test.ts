@@ -71,19 +71,16 @@ describe('RFC 6762 sockets and addresses (11, 15.1, 22)', () => {
     intf.stop()
   })
 
-  it.fails(
-    '[rfc6762-11-p1-r1] sets the IP TTL of everything it sends to 255, multicast and unicast, on IPv4 and IPv6',
-    async () => {
-      const { v4, v6, intf } = sockets()
-      await intf.bind()
+  it('[rfc6762-11-p1-r1] sets the IP TTL of everything it sends to 255, multicast and unicast, on IPv4 and IPv6', async () => {
+    const { v4, v6, intf } = sockets()
+    await intf.bind()
 
-      for (const socket of [v4, v6]) {
-        expect(socket.setTTL, 'unicast').to.have.been.calledWith(255)
-        expect(socket.setMulticastTTL, 'multicast').to.have.been.calledWith(255)
-      }
-      intf.stop()
+    for (const socket of [v4, v6]) {
+      expect(socket.setTTL, 'unicast').to.have.been.calledWith(255)
+      expect(socket.setMulticastTTL, 'multicast').to.have.been.calledWith(255)
     }
-  )
+    intf.stop()
+  })
 
   it('[rfc6762-15.1-p1-r1] opens its sockets so that other implementations on the host can share the port', () => {
     const create = sinon.spy(dgramDefault, 'createSocket')

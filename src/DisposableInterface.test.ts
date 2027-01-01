@@ -141,6 +141,16 @@ describe('DisposableInterface', function () {
       expect(createSocket).to.have.been.calledWith('udp4')
     })
 
+    it('should send with IP TTL 255 (RFC 6762 section 11)', async () => {
+      const { networkInterface, socket } = harness('Wi-Fi')
+
+      setTimeout(() => socket.emit('listening'), 10)
+      await (networkInterface as any)._bindSocketWithAddress(IPv4)
+
+      expect(socket.setTTL).to.have.been.calledWith(255)
+      expect(socket.setMulticastTTL).to.have.been.calledWith(255)
+    })
+
     it('should create IPv6 socket and resolve when bound', async () => {
       const { networkInterface, socket } = harness('Wi-Fi')
       const createSocket = sinon.spy(networkInterface as any, 'createSocket')
