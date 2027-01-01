@@ -166,6 +166,17 @@ describe('ExpiringRecordCollection', function () {
 
       expect(collection.size).to.equal(0)
     })
+
+    it('should keep the listeners of others', function () {
+      const collection = new ExpiringRecordCollection([TXT])
+      collection.on('expired', () => {})
+      collection.on('reissue', () => {})
+
+      collection.clear()
+
+      expect(collection.listenerCount('expired')).to.equal(1)
+      expect(collection.listenerCount('reissue')).to.equal(1)
+    })
   })
 
   describe('#setToExpire()', function () {
