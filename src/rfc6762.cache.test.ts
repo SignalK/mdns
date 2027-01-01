@@ -5,6 +5,7 @@ import sinon from 'sinon'
 import { running, wire, response, query, q } from './rfc.harness.js'
 import { ExpiringRecordCollection } from './ExpiringRecordCollection.js'
 import { Packet } from './Packet.js'
+import { Platform } from './Platform.js'
 import { ARecord, PTRRecord, SRVRecord, UnknownResourceRecord } from './ResourceRecord.js'
 import { RType } from './constants.js'
 
@@ -132,7 +133,24 @@ describe('RFC 6762 5.2 and 10 cache maintenance', () => {
       net.receive(response([new ARecord({ name: 'x.local.', address: '192.168.0.50' })]))
       expect(net.intf.cache.size).to.be.greaterThan(0)
 
-      net.intf.emit('networkChange')
+      // the host moves to another network
+      sinon.restore()
+      sinon.stub(Platform, 'getNetworkInterfaces').returns({
+        eth0: [
+          {
+            address: '10.0.0.10',
+            netmask: '255.255.255.0',
+            family: 'IPv4',
+            mac: '00:00:00:00:00:01',
+            internal: false,
+            cidr: '10.0.0.10/24'
+          }
+        ]
+      })
+      let changed = false
+      net.intf.on('networkChange', () => (changed = true))
+      net.intf['_onNetworkChange']()
+      expect(changed).to.equal(true)
 
       expect(net.intf.cache.size).to.equal(0)
       net.restore()
@@ -192,10 +210,12 @@ describe('RFC 6762 6 and 8.2 further responder rules', () => {
     '[rfc6762-6.4-p1-r1] aggregates the answers to two queries that arrive close together into one response',
     async () => {
       const s = await running()
+      // both answers are shared records, so both are delayed by about 120 ms
+      sinon.stub(Math, 'random').returns(0.999)
       s.sent.length = 0
-      s.receive(query([q('boat.local.', RType.A)]), '192.168.0.51')
+      s.receive(query([q('_http._tcp.local.', RType.PTR)]), '192.168.0.51')
       await vi.advanceTimersByTimeAsync(30)
-      s.receive(query([q('_http._tcp.local.', RType.PTR)]), '192.168.0.52')
+      s.receive(query([q('_services._dns-sd._udp.local.', RType.PTR)]), '192.168.0.52')
       await vi.advanceTimersByTimeAsync(2000)
 
       expect(s.sent.length).to.be.greaterThan(0)

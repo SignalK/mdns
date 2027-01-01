@@ -1,6 +1,11 @@
 {
   "rfc": 6763,
   "idScheme": "rfc<NNNN>-<section>-p<paragraph>-r<k>; paragraph = Nth blank-line separated paragraph of the section in the RFC text (section headings and page breaks removed); -info entries summarise paragraphs without a rule",
+  "findings": {
+    "F-23": "Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC.",
+    "new-7": "A service without a TXT record is never reported as resolved.",
+    "new-8": "SRV priority and weight are ignored."
+  },
   "entries": [
     {
       "id": "rfc6763-1-info",

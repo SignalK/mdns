@@ -8,6 +8,7 @@
 //
 //   node scripts/conformance-report.mjs          report, exit 1 on inconsistencies
 //   node scripts/conformance-report.mjs --sync   also rewrite the "tests" lists of the matrices
+//   node scripts/conformance-report.mjs --check  write nothing, exit 1 if a report is out of date
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -18,6 +19,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const docs = path.join(root, 'docs', 'conformance')
 const srcDir = path.join(root, 'src')
 const sync = process.argv.includes('--sync')
+const check = process.argv.includes('--check')
+if (sync && check) {
+  console.error('--sync and --check cannot be used together')
+  process.exit(1)
+}
 
 const TITLE = /\b(?:it|test)(\.fails|\.todo|\.skip)?\(\s*(['"`])((?:\\.|(?!\2).)*)\2/gs
 const TAG = /\[(rfc\d{4}-[^\]\s]+-r\d+)\]/g
@@ -45,6 +51,13 @@ const names = { 6762: 'RFC 6762 (Multicast DNS)', 6763: 'RFC 6763 (DNS-Based Ser
 const known = new Set()
 const results = []
 
+// --check compares instead of writing
+const output = (file, content) => {
+  if (!check) fs.writeFileSync(file, content)
+  else if (fs.readFileSync(file, 'utf8') !== content)
+    errors.push(`${path.relative(root, file)} is out of date (run npm run conformance)`)
+}
+
 const sectionKey = (s) =>
   s
     .replace(/^App/, 'Z.')
@@ -59,6 +72,10 @@ for (const rfc of [6762, 6763]) {
   const total = { requirements: 0, covered: 0, gap: 0, uncovered: 0, na: 0, deviation: 0 }
   const lists = { gap: [], uncovered: [], deviation: [] }
   for (const e of doc.entries) {
+    if (known.has(e.id)) {
+      errors.push(`${e.id}: id used by more than one entry`)
+      continue
+    }
     known.add(e.id)
     const hits = found.get(e.id) ?? []
     const listed = new Set(e.tests)
@@ -80,6 +97,8 @@ for (const rfc of [6762, 6763]) {
     if (e.applicability === 'deviation' && !['SHOULD', 'SHOULD NOT', 'MAY'].includes(e.level))
       errors.push(`${e.id}: a ${e.level} cannot be a deviation`)
     if (e.applicability === 'gap' && !e.finding) errors.push(`${e.id}: gap needs a finding`)
+    if (e.finding && !doc.findings?.[e.finding])
+      errors.push(`${e.id}: finding ${e.finding} has no description in "findings"`)
 
     const s = stats.get(e.section) ?? {
       requirements: 0,
@@ -97,12 +116,12 @@ for (const rfc of [6762, 6763]) {
     else if (e.applicability === 'deviation') bucket = 'deviation'
     else if (e.applicability === 'gap') {
       bucket = 'gap'
-      if (passing) errors.push(`${e.id}: marked gap but a passing test covers it`)
-    } else if (passing) bucket = 'covered'
-    else if (failing) {
+      // passing tests of sub-cases are fine as long as one test documents the gap
+      if (passing && !failing) errors.push(`${e.id}: marked gap but only passing tests cover it`)
+    } else if (failing) {
       bucket = 'gap'
-      errors.push(`${e.id}: only fails/todo tests, so the entry must be marked gap`)
-    } else bucket = 'uncovered'
+      errors.push(`${e.id}: has a fails/todo test, so the entry must be marked gap`)
+    } else bucket = passing ? 'covered' : 'uncovered'
     if (e.applicability === 'deviation' && !passing)
       errors.push(`${e.id}: a deviation needs a passing test that pins the chosen behaviour`)
     if (e.applicability === 'gap' && !failing) bucket = 'uncovered-gap'
@@ -152,7 +171,7 @@ section that state no testable rule. Ids never change once published.
 Columns:
 
 - Requirements: all entries that are not not-applicable.
-- Covered: at least one passing test.
+- Covered: at least one passing test, and no \`it.fails\` or \`it.todo\` test.
 - Known gap: the library does not follow the requirement; a test marked \`it.fails\` or \`it.todo\`
   documents it, with the review finding in the matrix.
 - Not covered: applies, but no test yet. Entries with \`reviewed: false\` were taken from the RFC text
@@ -173,7 +192,7 @@ Progress = covered / (requirements - deviations). The level of an entry is the s
 its paragraph unless the matrix says otherwise.
 
 `
-for (const { rfc, stats, total, lists } of results) {
+for (const { rfc, doc, stats, total, lists } of results) {
   console.log(`\n${names[rfc]}`)
   console.log('section        reqs  covered  gap  uncovered  n/a  deviation')
   md += `## ${names[rfc]}\n\n**Progress: ${pct(total)} %** (${total.covered} of ${total.requirements - total.deviation} requirements covered by a passing test)\n\n${head}\n`
@@ -202,7 +221,9 @@ for (const { rfc, stats, total, lists } of results) {
   section('Deliberate deviations', lists.deviation, ['Reason', (e) => e.reason])
   section('Known gaps', lists.gap, [
     'Finding',
-    (e) => e.finding + (e.fixedOnBranch ? ` (fix on branch ${e.fixedOnBranch})` : '')
+    (e) =>
+      `${e.finding}: ${doc.findings?.[e.finding]}` +
+      (e.fixedOnBranch ? ` (fix on branch ${e.fixedOnBranch})` : '')
   ])
   section('Applicable but not covered by a test', lists.uncovered, [
     'Reviewed',
@@ -210,7 +231,7 @@ for (const { rfc, stats, total, lists } of results) {
   ])
 }
 
-fs.writeFileSync(path.join(docs, 'README.md'), md)
+output(path.join(docs, 'README.md'), md)
 
 // The overview in the main README. Padded the way Prettier formats tables, so
 // that a fresh report passes "prettier --check".
@@ -218,10 +239,9 @@ const table = [
   ['RFC', 'Progress', 'Covered', 'Known gaps', 'Untested', 'Deviations'],
   ...results.map(({ rfc, total }) => {
     const percent = pct(total)
-    const filled = Math.round(Number(percent) / 10)
     return [
       `[${rfc}](https://www.rfc-editor.org/rfc/rfc${rfc}) ${rfc === 6762 ? 'mDNS' : 'DNS-SD'}`,
-      `${'█'.repeat(filled)}${'░'.repeat(10 - filled)} ${percent} %`,
+      `${percent} %`,
       `${total.covered} of ${total.requirements - total.deviation}`,
       String(total.gap),
       String(total.uncovered),
@@ -242,7 +262,7 @@ const readme = fs.readFileSync(readmePath, 'utf8')
 const block = /(<!-- conformance:start -->\n\n)[\s\S]*?(\n\n<!-- conformance:end -->)/
 if (!block.test(readme)) errors.push('README.md: the conformance markers are missing')
 else
-  fs.writeFileSync(
+  output(
     readmePath,
     readme.replace(block, (_, start, end) => start + overview + end)
   )

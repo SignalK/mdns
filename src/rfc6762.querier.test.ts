@@ -150,8 +150,11 @@ describe('RFC 6762 5 and 7.1 to 7.3 querying', () => {
       ask()
       await vi.advanceTimersByTimeAsync(60_000)
       query.add({ name: 'later.local.', qtype: RType.A })
+      await vi.advanceTimersByTimeAsync(120_000)
 
       expect(queries().length).to.be.greaterThan(3)
+      const names = queries().flatMap(({ packet }) => packet.questions.map((x) => x.name))
+      expect(names).to.include('later.local.')
       queries().forEach(({ packet }) =>
         packet.questions.forEach((x) => expect(x.QU).to.equal(false))
       )

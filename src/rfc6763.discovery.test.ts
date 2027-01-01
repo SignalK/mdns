@@ -2,7 +2,7 @@ import { describe, it, afterEach, beforeEach, vi } from 'vitest'
 import { expect } from 'chai'
 import sinon from 'sinon'
 
-import { running, wire, advertise, query, q } from './rfc.harness.js'
+import { response, running, wire, advertise, query, q } from './rfc.harness.js'
 import { Browser } from './Browser.js'
 import { NetworkInterface } from './NetworkInterface.js'
 import { Packet } from './Packet.js'
@@ -239,6 +239,7 @@ describe('RFC 6763 browsing and resolving what another host advertises', () => {
     return {
       up,
       b,
+      heard,
       stop: () => {
         browser.stop()
         b.restore()
@@ -263,10 +264,19 @@ describe('RFC 6763 browsing and resolving what another host advertises', () => {
   })
 
   it('[rfc6763-12-p5-r1] still resolves without the additional records, by asking for SRV and TXT itself', async () => {
-    const { b, stop } = await browse({ drop: (type) => type !== RType.PTR })
+    const { b, up, heard, stop } = await browse({ drop: (type) => type !== RType.PTR })
     const asked = b.sent.flatMap(({ packet }) => packet.questions.map((x) => x.qtype))
-
     expect(asked).to.include.members([RType.SRV, RType.TXT])
+    expect(up).to.have.lengthOf(0)
+
+    // the advertiser answers those questions
+    const records = heard.flatMap((p) => [...p.answers, ...p.additionals])
+    b.receive(response(records.filter((r) => r.rrtype !== RType.PTR)))
+    await vi.advanceTimersByTimeAsync(3000)
+
+    expect(up).to.have.lengthOf(1)
+    expect(up[0]).to.include({ host: 'boat.local.', port: 8080 })
+    expect(up[0].addresses).to.eql(['192.168.0.10'])
     stop()
   })
 

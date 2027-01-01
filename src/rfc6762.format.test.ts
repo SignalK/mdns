@@ -23,8 +23,8 @@ vi.useFakeTimers()
 
 type Stack = Awaited<ReturnType<typeof running>>
 
-/** The flags word of a packet, as it goes on the wire */
-const flags = (packet: Packet) => packet.toBuffer().readUInt16BE(2)
+/** The flags word of a message */
+const flags = (buf: Buffer) => buf.readUInt16BE(2)
 const withFlags = (packet: Packet, bits: number) => {
   const buf = packet.toBuffer()
   buf.writeUInt16BE(buf.readUInt16BE(2) | bits, 2)
@@ -64,6 +64,19 @@ describe('RFC 6762 18 message format', () => {
 
   const hostQuery = () => query([q('boat.local.', RType.A)])
 
+  /** What a Query of this host puts on the wire */
+  const ownQueries = async () => {
+    s.sent.length = 0
+    const asker = new Query(s.intf, new EventEmitter())
+      .add({ name: 'x.local.', qtype: RType.A })
+      .start()
+    await vi.advanceTimersByTimeAsync(200)
+    asker.stop()
+    const queries = s.sent.filter(({ packet }) => packet.isQuery())
+    expect(queries.length).to.be.greaterThan(0)
+    return queries
+  }
+
   describe('18.1 ID', () => {
     it('[rfc6762-18.1-p1-r1] [rfc6762-18.1-p4-r2] looks at every response it receives, whatever its ID', () => {
       const packet = response([new ARecord({ name: 'other.local.', address: '192.168.0.77' })])
@@ -76,12 +89,14 @@ describe('RFC 6762 18 message format', () => {
     })
 
     it('[rfc6762-18.1-p4-r1] [rfc6762-18.1-p3-r1] sends the query ID zero in its responses and its queries', async () => {
+      const queries = await ownQueries()
+      queries.forEach(({ raw }) => expect(raw.readUInt16BE(0)).to.equal(0))
+
       await s.ask(hostQuery())
       s.ad.stop()
       await vi.advanceTimersByTimeAsync(5000)
-
       expect(s.sent.length).to.be.greaterThan(0)
-      s.sent.forEach(({ packet }) => expect(packet.header.ID).to.equal(0))
+      s.sent.forEach(({ raw }) => expect(raw.readUInt16BE(0)).to.equal(0))
     })
 
     it('[rfc6762-18.1-p2-r1] may cache the data of any response it receives', () => {
@@ -99,29 +114,23 @@ describe('RFC 6762 18 message format', () => {
     it('[rfc6762-18.2-p1-r1] sends QR 0 in queries and QR 1 in responses', async () => {
       const sent = await s.ask(hostQuery())
       expect(sent.length).to.be.greaterThan(0)
-      sent.forEach(({ packet }) => expect(flags(packet) & QR).to.equal(QR))
+      sent.forEach(({ raw }) => expect(flags(raw) & QR).to.equal(QR))
 
-      // a query it sends itself
-      const asker = new Query(s.intf, new EventEmitter())
-        .add({ name: 'x.local.', qtype: RType.A })
-        .start()
-      await vi.advanceTimersByTimeAsync(200)
-      asker.stop()
-      const queries = s.sent.filter(({ packet }) => packet.isQuery())
-      expect(queries.length).to.be.greaterThan(0)
-      queries.forEach(({ packet }) => expect(flags(packet) & QR).to.equal(0))
+      const queries = await ownQueries()
+      queries.forEach(({ raw }) => expect(flags(raw) & QR).to.equal(0))
     })
 
     it('[rfc6762-18.3-p1-r1] sends OPCODE 0, and ignores a message with another OPCODE', async () => {
       const sent = await s.ask(hostQuery())
-      sent.forEach(({ packet }) => expect(flags(packet) & 0x7800).to.equal(0))
+      sent.forEach(({ raw }) => expect(flags(raw) & 0x7800).to.equal(0))
 
       expect(await askRaw(withFlags(hostQuery(), 1 << 11))).to.have.lengthOf(0)
       expect(await askRaw(hostQuery().toBuffer())).to.have.lengthOf(1)
     })
 
     it('[rfc6762-18.4-p1-r1] [rfc6762-18.4-p1-r2] sends AA 0 in queries, and ignores AA in a query it receives', async () => {
-      expect(flags(hostQuery()) & AA).to.equal(0)
+      const queries = await ownQueries()
+      queries.forEach(({ raw }) => expect(flags(raw) & AA).to.equal(0))
 
       expect(await askRaw(withFlags(hostQuery(), AA))).to.have.lengthOf(1)
     })
@@ -129,7 +138,7 @@ describe('RFC 6762 18 message format', () => {
     it('[rfc6762-18.4-p2-r1] sends AA 1 in its responses', async () => {
       const sent = await s.ask(hostQuery())
       expect(sent.length).to.be.greaterThan(0)
-      sent.forEach(({ packet }) => expect(flags(packet) & AA).to.equal(AA))
+      sent.forEach(({ raw }) => expect(flags(raw) & AA).to.equal(AA))
     })
 
     it.fails('[rfc6762-18.4-p2-r2] ignores the AA bit of a response it receives', () => {
@@ -144,7 +153,7 @@ describe('RFC 6762 18 message format', () => {
 
     it('[rfc6762-18.5-p2-r1] sends TC 0 in its responses, and ignores TC in a response it receives', async () => {
       const sent = await s.ask(hostQuery())
-      sent.forEach(({ packet }) => expect(flags(packet) & TC).to.equal(0))
+      sent.forEach(({ raw }) => expect(flags(raw) & TC).to.equal(0))
 
       const packet = response([new ARecord({ name: 'other.local.', address: '192.168.0.77' })])
       const before = s.intf.cache.size
@@ -155,16 +164,16 @@ describe('RFC 6762 18 message format', () => {
     it('[rfc6762-18.6-p1-r1] [rfc6762-18.7-p1-r1] [rfc6762-18.8-p1-r1] [rfc6762-18.9-p1-r1] [rfc6762-18.10-p1-r1] sends RD, RA, Z, AD and CD as zero, and ignores them when received', async () => {
       const sent = await s.ask(hostQuery())
       expect(sent.length).to.be.greaterThan(0)
-      sent.forEach(({ packet }) => expect(flags(packet) & (RD | RA | Z | AD | CD)).to.equal(0))
+      sent.forEach(({ raw }) => expect(flags(raw) & (RD | RA | Z | AD | CD)).to.equal(0))
 
       const all = await askRaw(withFlags(hostQuery(), RD | RA | Z | AD | CD))
       expect(all).to.have.lengthOf(1)
-      expect(flags(all[0].packet) & (RD | RA | Z | AD | CD)).to.equal(0)
+      expect(flags(all[0].raw) & (RD | RA | Z | AD | CD)).to.equal(0)
     })
 
     it('[rfc6762-18.11-p1-r1] sends RCODE 0, and ignores a message with another RCODE', async () => {
       const sent = await s.ask(hostQuery())
-      sent.forEach(({ packet }) => expect(flags(packet) & 0xf).to.equal(0))
+      sent.forEach(({ raw }) => expect(flags(raw) & 0xf).to.equal(0))
 
       expect(await askRaw(withFlags(hostQuery(), 3))).to.have.lengthOf(0)
     })

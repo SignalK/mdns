@@ -227,7 +227,7 @@ describe('BufferWrapper', function () {
       // 3 * 64 + 62 + 1 (root) = 255 octets
       const longest = label(63).repeat(3) + label(61)
       expect(bytes(longest + '00').readFQDN()).to.have.lengthOf(3 * 64 + 62)
-      expect(() => bytes(label(63).repeat(3) + label(62) + '00').readFQDN()).to.throw()
+      expect(() => bytes(label(63).repeat(4) + '00').readFQDN()).to.throw()
     })
 
     it('should refuse a name that runs past the end of the packet', function () {

@@ -16,6 +16,8 @@ export const REMOTE = '192.168.0.99'
 
 export interface Sent {
   packet: Packet
+  /** The bytes as sent; parsing `packet` loses some header bits */
+  raw: Buffer
   port: number
   address: string
   /** Date.now() when it was sent (fake timers: the fake clock) */
@@ -50,6 +52,7 @@ export function wire(loopback = true, extra: object[] = [], stubNetwork = true) 
   const socket = {
     removeAllListeners: () => socket,
     close: () => undefined,
+    addMembership: () => undefined,
     address: () => ({ family: 'IPv4', address: '0.0.0.0', port: 5353 }),
     send(
       buf: Buffer,
@@ -61,11 +64,13 @@ export function wire(loopback = true, extra: object[] = [], stubNetwork = true) 
     ) {
       sent.push({
         packet: new Packet(buf, { address: LOCAL, port: 5353 }),
+        raw: Buffer.from(buf),
         port,
         address,
         at: Date.now()
       })
-      if (loopback && port === 5353) {
+      const toGroup = address === '224.0.0.251' || address.toLowerCase() === 'ff02::fb'
+      if (loopback && toGroup && port === 5353) {
         const origin = { address: LOCAL, port: 5353, family: 'IPv4' as const, size: buf.length }
         setImmediate(() => intf._onMessage(buf, origin))
       }

@@ -14,7 +14,7 @@ section that state no testable rule. Ids never change once published.
 Columns:
 
 - Requirements: all entries that are not not-applicable.
-- Covered: at least one passing test.
+- Covered: at least one passing test, and no `it.fails` or `it.todo` test.
 - Known gap: the library does not follow the requirement; a test marked `it.fails` or `it.todo`
   documents it, with the review finding in the matrix.
 - Not covered: applies, but no test yet. Entries with `reviewed: false` were taken from the RFC text
@@ -131,31 +131,31 @@ its paragraph unless the matrix says otherwise.
 
 | Id | Level | Summary | Finding |
 |---|---|---|---|
-| rfc6762-6.3-p2-r1 | SHOULD | delays the answers to a query with several questions by 20 to 120 ms | F-16 |
-| rfc6762-6.4-p1-r1 | SHOULD | aggregates the answers to two queries that arrive close together into one response | F-17 |
-| rfc6762-6.6-p6-r1 | MUST | announces a record another responder sent with a TTL below half of its own | F-13 |
-| rfc6762-6-p11-r2 | SHOULD | has answered a truncated query by 500 ms | new-2 |
-| rfc6762-6-p16-r1 | MUST | ignores a unicast response that does not answer a recent QU question of its own | F-22 |
-| rfc6762-7.1-p4-r3 | MUST NOT | does not answer when the answer is known with exactly half its TTL | new-1 |
-| rfc6762-7.2-p2-r2 | informational | has answered a truncated query by 500 ms | new-2 |
-| rfc6762-7.2-p4-r1 | SHOULD | waits another 400 to 500 ms after a following packet that is truncated too | F-15 |
-| rfc6762-7.4-p1-r2 | SHOULD | still sends its answer when the other host gave it a lower TTL | F-14 |
-| rfc6762-8.1-p8-r2 | MUST | ignores an apparent conflict that arrives before its first probe | F-18 |
-| rfc6762-8.1-p8-r3 | MUST | takes any answer with the probed name for a conflict, whatever its type | F-18 |
-| rfc6762-8.4-p3-r1 | SHOULD NOT | does not update its records more than ten times a minute | new-4 |
-| rfc6762-9-p8-r1 | informational | probes the new name after a rename, and announces it | new-3 |
-| rfc6762-10.2-p15-r1 | informational | does not cache a pseudo record such as OPT | F-26 |
-| rfc6762-10.3-p1-r1 | informational | flushes the records it learned on an interface when the interface changes its network | F-21 |
-| rfc6762-10.4-p5-r1 | informational | lets a client report a stale record, and queries for it twice | new-5 |
-| rfc6762-10.4-p6-r1 | MUST | flushes a reported record after ten seconds without an answer | new-5 |
-| rfc6762-11-p1-r1 | SHOULD | sets the IP TTL of everything it sends to 255, multicast and unicast, on IPv4 and IPv6 | F-06 (fix on branch fix/ip-ttl-255) |
-| rfc6762-11-p4-r1 | informational | takes a response sent to the multicast group as coming from the local link, whatever its source address | F-07 |
-| rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23 |
-| rfc6762-16-p6-r2 | informational | matches the case of ASCII letters only, so Möwe and MÖWE are different names | F-23 |
-| rfc6762-18.4-p2-r2 | MUST | ignores the AA bit of a response it receives | F-11 (fix on branch fix/accept-responses-without-aa) |
-| rfc6762-18.14-p10-r1 | MUST NOT | does not compress the target of an SRV record | F-24 |
-| rfc6762-AppC-p20-r1 | informational | supports names of 255 bytes plus the terminating zero | new-6 |
-| rfc6762-AppC-p23-r1 | MUST | supports names of 255 bytes plus the terminating zero | new-6 |
+| rfc6762-6.3-p2-r1 | SHOULD | delays the answers to a query with several questions by 20 to 120 ms | F-16: A query with several questions is answered without the random delay. |
+| rfc6762-6.4-p1-r1 | SHOULD | aggregates the answers to two queries that arrive close together into one response | F-17: Responses that are pending at the same time are not aggregated into one. |
+| rfc6762-6.6-p6-r1 | MUST | announces a record another responder sent with a TTL below half of its own | F-13: A record that another responder sends with less than half of our TTL is not announced again. |
+| rfc6762-6-p11-r2 | SHOULD | has answered a truncated query by 500 ms | new-2: The answer to a truncated query can take longer than 500 ms. |
+| rfc6762-6-p16-r1 | MUST | ignores a unicast response that does not answer a recent QU question of its own | F-22: Unicast responses are accepted although no QU question asked for them. |
+| rfc6762-7.1-p4-r3 | MUST NOT | does not answer when the answer is known with exactly half its TTL | new-1: A known answer with exactly half of the TTL does not suppress the answer. |
+| rfc6762-7.2-p2-r2 | informational | has answered a truncated query by 500 ms | new-2: The answer to a truncated query can take longer than 500 ms. |
+| rfc6762-7.2-p4-r1 | SHOULD | waits another 400 to 500 ms after a following packet that is truncated too | F-15: A further truncated packet of known answers does not restart the 400 to 500 ms wait. |
+| rfc6762-7.4-p1-r2 | SHOULD | still sends its answer when the other host gave it a lower TTL | F-14: An own answer is suppressed by another one even if that one has a lower TTL. |
+| rfc6762-8.1-p8-r2 | MUST | ignores an apparent conflict that arrives before its first probe | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
+| rfc6762-8.1-p8-r3 | MUST | takes any answer with the probed name for a conflict, whatever its type | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
+| rfc6762-8.4-p3-r1 | SHOULD NOT | does not update its records more than ten times a minute | new-4: Record updates are not limited to ten a minute. |
+| rfc6762-9-p8-r1 | informational | probes the new name after a rename, and announces it | new-3: After a rename the new host name is not probed. |
+| rfc6762-10.2-p15-r1 | informational | does not cache a pseudo record such as OPT | F-26: Pseudo records such as OPT are cached. |
+| rfc6762-10.3-p1-r1 | informational | flushes the records it learned on an interface when the interface changes its network | F-21: The records learned on an interface are not flushed when its network changes. |
+| rfc6762-10.4-p5-r1 | informational | lets a client report a stale record, and queries for it twice | new-5: There is no way for a client to report a stale record (reconfirm). |
+| rfc6762-10.4-p6-r1 | MUST | flushes a reported record after ten seconds without an answer | new-5: There is no way for a client to report a stale record (reconfirm). |
+| rfc6762-11-p1-r1 | SHOULD | sets the IP TTL of everything it sends to 255, multicast and unicast, on IPv4 and IPv6 | F-06: The IP TTL / hop limit of 255 is only set for some of the packets sent. (fix on branch fix/ip-ttl-255) |
+| rfc6762-11-p4-r1 | informational | takes a response sent to the multicast group as coming from the local link, whatever its source address | F-07: A named interface drops multicast packets whose source address is outside its own subnets. |
+| rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
+| rfc6762-16-p6-r2 | informational | matches the case of ASCII letters only, so Möwe and MÖWE are different names | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
+| rfc6762-18.4-p2-r2 | MUST | ignores the AA bit of a response it receives | F-11: Responses without the AA bit are dropped, although the bit must be ignored. (fix on branch fix/accept-responses-without-aa) |
+| rfc6762-18.14-p10-r1 | MUST NOT | does not compress the target of an SRV record in a legacy unicast reply | F-24: Legacy unicast replies compress the target of SRV records. |
+| rfc6762-AppC-p20-r1 | informational | supports names of 255 bytes plus the terminating zero | new-6: Names of 255 octets plus the terminating zero are refused. |
+| rfc6762-AppC-p23-r1 | MUST | supports names of 255 bytes plus the terminating zero | new-6: Names of 255 octets plus the terminating zero are refused. |
 
 ### Applicable but not covered by a test
 
@@ -228,7 +228,7 @@ its paragraph unless the matrix says otherwise.
 
 | Id | Level | Summary | Finding |
 |---|---|---|---|
-| rfc6763-4.1.3-p3-r1 | MAY | writes an instance name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23 |
-| rfc6763-5-p3-r1 | MUST | uses the SRV record with the lowest priority, and picks among equals by weight | new-8 |
-| rfc6763-6.1-p9-r1 | informational | takes a service with no TXT record as one with an empty TXT record | new-7 |
+| rfc6763-4.1.3-p3-r1 | MAY | writes an instance name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
+| rfc6763-5-p3-r1 | MUST | uses the SRV record with the lowest priority, and picks among equals by weight | new-8: SRV priority and weight are ignored. |
+| rfc6763-6.1-p9-r1 | informational | takes a service with no TXT record as one with an empty TXT record | new-7: A service without a TXT record is never reported as resolved. |
 
