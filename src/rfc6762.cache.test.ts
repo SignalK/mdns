@@ -220,6 +220,8 @@ describe('RFC 6762 6 and 8.2 further responder rules', () => {
 
       expect(s.sent.length).to.be.greaterThan(0)
       expect(s.sent).to.have.lengthOf(1)
+      const names = s.sent[0].packet.answers.map((r) => r.name)
+      expect(names).to.include.members(['_http._tcp.local.', '_services._dns-sd._udp.local.'])
       s.stop()
     }
   )

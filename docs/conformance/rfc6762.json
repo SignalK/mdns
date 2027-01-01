@@ -1099,12 +1099,12 @@
       "id": "rfc6762-6-p17-r2",
       "section": "6",
       "paragraph": 17,
-      "summary": "may answer a probe 250 ms after its last multicast of the record, without waiting the full second",
+      "summary": "leaves at least 250 ms between multicasts of a record when defending it against a probe, not the full second",
       "level": "MUST NOT",
       "applicability": "implemented",
       "reviewed": true,
       "tests": [
-        "rfc6762.traffic.test.ts :: answers a probe for its name again 250 ms after its last multicast of the record, without waiting the full second"
+        "rfc6762.traffic.test.ts :: leaves at least 250 ms between multicasts of a record when defending it against a probe, not the full second"
       ]
     },
     {

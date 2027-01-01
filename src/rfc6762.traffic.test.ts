@@ -280,7 +280,7 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       ).to.have.lengthOf(2)
     })
 
-    it('[rfc6762-6-p17-r2] answers a probe for its name again 250 ms after its last multicast of the record, without waiting the full second', async () => {
+    it('[rfc6762-6-p17-r2] leaves at least 250 ms between multicasts of a record when defending it against a probe, not the full second', async () => {
       s.receive(query([q('boat.local.', RType.A)]), '192.168.0.51')
       await vi.advanceTimersByTimeAsync(10)
       expect(s.sent).to.have.lengthOf(1)
@@ -288,7 +288,12 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       const probe = query([q('boat.local.', RType.ANY)], {
         authorities: [new ARecord({ name: 'boat.local.', address: '192.168.0.77', ttl: 120 })]
       })
-      await vi.advanceTimersByTimeAsync(290)
+      await vi.advanceTimersByTimeAsync(90)
+      s.receive(probe, '192.168.0.77') // 100 ms after the last multicast: too soon
+      await vi.advanceTimersByTimeAsync(10)
+      expect(s.sent).to.have.lengthOf(1)
+
+      await vi.advanceTimersByTimeAsync(190)
       s.receive(probe, '192.168.0.77')
       await vi.advanceTimersByTimeAsync(10)
 
