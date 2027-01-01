@@ -36,12 +36,19 @@ three things:
 
 | Title                                                                                       | Label             | Release notes    | Release |
 | ------------------------------------------------------------------------------------------- | ----------------- | ---------------- | ------- |
-| `feat: ...`, `perf: ...`                                                                    | `enhancement`     | Features         | minor   |
-| `fix: ...`, `revert: ...`, `Revert "..."`                                                   | `bug`             | Fixes            | patch   |
+| `feat: ...`                                                                                 | `enhancement`     | Features         | minor   |
+| `perf: ...`                                                                                 | `enhancement`     | Features         | patch   |
+| `fix: ...`, `revert: ...`                                                                   | `bug`             | Fixes            | patch   |
 | `build(deps): ...`                                                                          | `dependencies`    | Dependencies     | patch   |
 | `docs: ...`, other `build` changes                                                          | none              | Other            | none    |
 | `test: ...`, `refactor: ...`, `style: ...`, `ci: ...`, `chore: ...`, `build(deps-dev): ...` | `skip-changelog`  | left out         | none    |
-| `!` after the type (`feat!: ...`), or a `BREAKING CHANGE:` line in the description          | `breaking-change` | Breaking changes | major   |
+| `!` before the colon: `feat!: ...`, `fix(query)!: ...`                                      | `breaking-change` | Breaking changes | major   |
+
+Mark a breaking change with `!` in the title. A `BREAKING CHANGE:` line in the description also
+sets the label, but release-please reads only the squash commit, whose body is made from the
+branch's commit messages, so without the `!` the release is not a major one. Title a revert
+`revert: <subject>`: release-please skips GitHub's own `Revert "..."` title, so such a pull request
+would not start a release.
 
 The label is set from the title by `.github/workflows/label-by-title.yml` whenever the title or
 description changes, and `.github/release.yml` sorts the release notes by it. A title that does not

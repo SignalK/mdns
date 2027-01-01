@@ -16,7 +16,9 @@ contributor guide; everything in it applies here too.
   CONTRIBUTING.md lists what each type does.
 - Every commit in a branch carries the type of its pull request: no `feat` commit in a `fix` pull
   request.
-- Mark a breaking change with `!` after the type or a `BREAKING CHANGE:` line in the description.
+- Mark a breaking change with `!` before the colon (`feat!: ...`, `fix(query)!: ...`). A
+  `BREAKING CHANGE:` line only in the description does not reach release-please.
+- Title a revert `revert: <subject>`, not GitHub's `Revert "..."`, which release-please skips.
 - One logical change per pull request. Never change the version in `package.json`.
 
 ## Before every commit
