@@ -57,8 +57,8 @@ The label is set from the title by `.github/workflows/label-by-title.yml` whenev
 description changes, and `.github/release.yml` sorts the release notes by it. A title that does not
 follow the convention gets no label, lands under Other and does not start a release.
 
-The `pr-title` check fails a pull request whose title does not follow this convention, and a pull
-request cannot be merged while it fails. CodeRabbit also checks that the type fits the change.
+The `pr-title` check fails a pull request whose title does not follow this convention. CodeRabbit
+also checks that the type fits the change.
 
 Changes that ship nothing to a user of the library are not released on their own: they go out with
 the next release.

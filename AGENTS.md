@@ -12,8 +12,8 @@ contributor guide; everything in it applies here too.
   library: `fix: keep the timeout of a restarted query`.
 - The title sets the pull request's label (`.github/workflows/label-by-title.yml`), its place in the
   release notes (`.github/release.yml`) and the next version (release-please), because pull requests
-  are squash-merged. A title outside the convention gets no label, releases nothing and fails the required `pr-title` check. The table in
-  CONTRIBUTING.md lists what each type does.
+  are squash-merged. A title outside the convention gets no label, releases nothing and fails the
+  `pr-title` check. The table in CONTRIBUTING.md lists what each type does.
 - Every commit in a branch carries the type of its pull request: no `feat` commit in a `fix` pull
   request.
 - Mark a breaking change with `!` before the colon (`feat!: ...`, `fix(query)!: ...`). A

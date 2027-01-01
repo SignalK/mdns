@@ -2,7 +2,8 @@
 # CONTRIBUTING.md describes. The title becomes the squash commit on main,
 # which label-by-title.yml, release.yml and the release-please gate read, so
 # a title outside the convention would get no label and start no release.
-# Made a required check in the branch rules, it blocks the merge.
+# Made a required check in the branch rules, it blocks the merge;
+# release-please.yml reports it for the release PR, on which it cannot run.
 #
 # pull_request, not pull_request_target: it reads only the title from the
 # event, needs no token and checks out nothing.
