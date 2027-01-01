@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 84.8 %** (168 of 198 requirements covered by a passing test)
+**Progress: 85.4 %** (169 of 198 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -76,7 +76,7 @@ its paragraph unless the matrix says otherwise.
 | 10.3 | 1 | 0 | 1 | 0 | 1 | 0 |
 | 10.4 | 2 | 0 | 2 | 0 | 1 | 0 |
 | 10.5 | 1 | 1 | 0 | 0 | 1 | 0 |
-| 11 | 4 | 2 | 2 | 0 | 1 | 0 |
+| 11 | 4 | 3 | 1 | 0 | 1 | 0 |
 | 12 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 13 | 0 | 0 | 0 | 0 | 2 | 0 |
 | 14 | 2 | 2 | 0 | 0 | 1 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 168 | 25 | 5 | 74 | 2 |
+| **Total** | 200 | 169 | 24 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -148,7 +148,6 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-10.3-p1-r1 | informational | flushes the records it learned on an interface when the interface changes its network | F-21: The records learned on an interface are not flushed when its network changes. |
 | rfc6762-10.4-p5-r1 | informational | lets a client report a stale record, and queries for it twice | new-5: There is no way for a client to report a stale record (reconfirm). |
 | rfc6762-10.4-p6-r1 | MUST | flushes a reported record after ten seconds without an answer | new-5: There is no way for a client to report a stale record (reconfirm). |
-| rfc6762-11-p1-r1 | SHOULD | sets the IP TTL of everything it sends to 255, multicast and unicast, on IPv4 and IPv6 | F-06: The IP TTL / hop limit of 255 is only set for some of the packets sent. (fix on branch fix/ip-ttl-255) |
 | rfc6762-11-p4-r1 | informational | takes a response sent to the multicast group as coming from the local link, whatever its source address | F-07: A named interface drops multicast packets whose source address is outside its own subnets. |
 | rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
 | rfc6762-16-p6-r2 | informational | matches the case of ASCII letters only, so Möwe and MÖWE are different names | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |

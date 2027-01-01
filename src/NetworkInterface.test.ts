@@ -238,6 +238,17 @@ describe('NetworkInterface', function () {
       expect(createSocket).to.have.been.calledWith('udp4')
     })
 
+    it('should send unicast and multicast with IP TTL 255 (RFC 6762 section 11)', async () => {
+      const { networkInterface, socket } = harness()
+
+      emitSocketListening(socket)
+      await bindSocket(networkInterface)
+
+      // Node keeps the two apart: IP_TTL for unicast, IP_MULTICAST_TTL for multicast
+      expect(socket.setTTL).to.have.been.calledWith(255)
+      expect(socket.setMulticastTTL).to.have.been.calledWith(255)
+    })
+
     it('should not write to the console when a membership fails', async () => {
       const { networkInterface, socket } = harness()
       const consoleError = sinon.spy(console, 'error')
@@ -465,6 +476,17 @@ describe('NetworkInterface', function () {
     }
 
     afterEach(() => stub.returns(interfaceAddresses))
+
+    it('should send unicast and multicast with hop limit 255 on the IPv6 socket (RFC 6762 section 11)', async () => {
+      const { v6, WithSockets } = sockets()
+      const networkInterface = new WithSockets('Wi-Fi', '192.168.1.5')
+
+      await networkInterface.bind()
+
+      expect(v6.setTTL).to.have.been.calledWith(255)
+      expect(v6.setMulticastTTL).to.have.been.calledWith(255)
+      networkInterface.stop()
+    })
 
     it('should join ff02::fb on its own scope for a named interface', async () => {
       const { v6, WithSockets } = sockets()

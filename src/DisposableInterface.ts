@@ -96,6 +96,7 @@ export class DisposableInterface extends NetworkInterface {
       socket.on('message', this._onMessage.bind(this))
 
       socket.on('listening', () => {
+        this._setHopLimit(socket)
         this._sockets.push(socket)
         resolve()
       })
