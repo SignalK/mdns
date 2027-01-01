@@ -373,7 +373,7 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
     // announcement comes back over the loopback, and the probe of the host
     // responder takes it for another host that already probed the same records
     // (Probe._onAnswer asks "has every record" before "is it from this host").
-    it.fails('[rfc6762-9-p8-r1] probes the new name after a rename, and announces it', async () => {
+    it('[rfc6762-9-p8-r1] probes the new name after a rename', async () => {
       sinon.stub(Math, 'random').returns(0.5)
       s = starting()
       await vi.advanceTimersByTimeAsync(10_000)
@@ -383,6 +383,19 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
       await vi.advanceTimersByTimeAsync(10_000)
 
       expect(s.probes('boat-2.local.').length).to.be.greaterThan(0)
+    })
+
+    // The records go out as additionals of the service, and the one second rule
+    // then holds back an announcement of their own.
+    it.fails('[rfc6762-9-p8-r1] announces the new host name after a rename', async () => {
+      sinon.stub(Math, 'random').returns(0.5)
+      s = starting()
+      await vi.advanceTimersByTimeAsync(10_000)
+
+      defend(s)
+      s.receive(response([aRecord('192.168.0.77')]))
+      await vi.advanceTimersByTimeAsync(10_000)
+
       expect(s.announcements('boat-2.local.').length).to.be.greaterThan(0)
     })
 

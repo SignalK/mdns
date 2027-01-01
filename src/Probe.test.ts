@@ -219,6 +219,22 @@ describe('Probe', function () {
       })
     )
 
+    it('should NOT complete early when the records only come as additionals', function () {
+      const probe = new Probe(intf, offswitch)
+      probe.add([A, B])
+      probe.bridgeable([A, B])
+
+      // as in the announcement of a service, which carries the host's records
+      const incomingPacket = new Packet()
+      incomingPacket.setAnswers([C])
+      incomingPacket.setAdditionals([A, B])
+
+      sinon.stub(probe, 'emit')
+      probe._onAnswer(incomingPacket)
+
+      expect(probe.emit).to.not.have.been.called
+    })
+
     it('should NOT complete early if incoming does not match ALL probes', function () {
       const probe = new Probe(intf, offswitch)
       probe.add([A, B])
