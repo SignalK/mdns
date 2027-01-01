@@ -31,8 +31,8 @@ of [Conventional Commits](https://www.conventionalcommits.org/):
   without a full stop at the end: `fix: keep the timeout of a restarted query`, not
   `Fixed query timeout.`
 
-Pull requests are squash-merged, so the title becomes the commit on `main`. That one line decides
-three things:
+Pull requests are squash-merged, so the title becomes the commit on `main`. That line decides three
+things:
 
 | Title                                                                                       | Label             | Release notes    | Release |
 | ------------------------------------------------------------------------------------------- | ----------------- | ---------------- | ------- |
@@ -44,11 +44,14 @@ three things:
 | `test: ...`, `refactor: ...`, `style: ...`, `ci: ...`, `chore: ...`, `build(deps-dev): ...` | `skip-changelog`  | left out         | none    |
 | `!` before the colon: `feat!: ...`, `fix(query)!: ...`                                      | `breaking-change` | Breaking changes | major   |
 
-Mark a breaking change with `!` in the title. A `BREAKING CHANGE:` line in the description also
-sets the label, but release-please reads only the squash commit, whose body is made from the
-branch's commit messages, so without the `!` the release is not a major one. Title a revert
-`revert: <subject>`: release-please skips GitHub's own `Revert "..."` title, so such a pull request
-would not start a release.
+Mark a breaking change with `!` in the title. label-by-title reads the title and the description,
+release-please only the squash commit on `main`, whose body is made from the branch's commit
+messages. A `BREAKING CHANGE:` line only in the description sets the label but does not make the
+release a major one; one only in a commit message makes it a major one without the label. The `!`
+in the title does both.
+
+Title a revert `revert: <subject>`: release-please skips GitHub's own `Revert "..."` title, so such
+a pull request would not start a release.
 
 The label is set from the title by `.github/workflows/label-by-title.yml` whenever the title or
 description changes, and `.github/release.yml` sorts the release notes by it. A title that does not
@@ -61,8 +64,9 @@ Changes that ship nothing to a user of the library are not released on their own
 the next release.
 
 Commits inside a pull request follow the same convention, with the type of the pull request they
-belong to: a `fix` pull request holds no `feat` commit. Only the title reaches `main`, but a branch
-merged without squashing would put every commit in front of release-please.
+belong to: a `fix` pull request holds no `feat` commit. The title becomes the commit's subject on
+`main` and the commit messages its body, and a branch merged without squashing would put every
+commit in front of release-please.
 
 ## One change per pull request
 

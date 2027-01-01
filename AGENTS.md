@@ -17,7 +17,8 @@ contributor guide; everything in it applies here too.
 - Every commit in a branch carries the type of its pull request: no `feat` commit in a `fix` pull
   request.
 - Mark a breaking change with `!` before the colon (`feat!: ...`, `fix(query)!: ...`). A
-  `BREAKING CHANGE:` line only in the description does not reach release-please.
+  `BREAKING CHANGE:` line only in the description sets the label but does not reach release-please;
+  one only in a commit message reaches the squash body and makes a major release without the label.
 - Title a revert `revert: <subject>`, not GitHub's `Revert "..."`, which release-please skips.
 - One logical change per pull request. Never change the version in `package.json`.
 

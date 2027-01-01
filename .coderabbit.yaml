@@ -12,16 +12,14 @@ reviews:
       mode: 'error'
       requirements: >-
         The title must be a Conventional Commit in the Angular style, as
-        CONTRIBUTING.md describes: `<type>(<scope>): <subject>`, with an optional
-        `!` before the colon (after the scope, if any) for a breaking change
-        and the scope optional,
-        where type is one of feat,
-        fix, perf, revert, docs, test, refactor, style, ci, build or chore,
-        lowercase and followed by a colon and one space. GitHub's own
-        `Revert "..."` title does not pass: release-please skips it, so a
-        revert is titled `revert: <subject>`. The subject is in the
-        imperative, starts with a lowercase letter, has no full stop at the
-        end, and says what the change does for a user of the library rather
-        than naming files or tests. The type must fit the change: feat for
-        new behaviour, fix for a bug fix, test for tests only, docs for
-        documentation only.
+        CONTRIBUTING.md describes: `<type>(<scope>): <subject>`, the scope
+        optional, with an optional `!` before the colon (after the scope, if
+        any) for a breaking change, where type is one of feat, fix, perf,
+        revert, docs, test, refactor, style, ci, build or chore, lowercase and
+        followed by a colon and one space. GitHub's own `Revert "..."` title
+        does not pass: release-please skips it, so a revert is titled
+        `revert: <subject>`. The subject is in the imperative, starts with a
+        lowercase letter, has no full stop at the end, and says what the change
+        does for a user of the library rather than naming files or tests. The
+        type must fit the change: feat for new behaviour, fix for a bug fix,
+        test for tests only, docs for documentation only.
