@@ -125,9 +125,9 @@ npm test           # build and run all tests, including those that advertise and
 npm run format     # apply Prettier and ESLint fixes
 ```
 
-Pull requests are welcome. CI runs `test:ci` and `ci-lint`. Pull request titles follow
-[Conventional Commits](https://www.conventionalcommits.org/) (`fix: ...`, `feat: ...`), since they determine the release
-notes and the next version.
+Pull requests are welcome. CI runs `test:ci` and `ci-lint`. Pull request titles and commits follow the Angular style
+of [Conventional Commits](https://www.conventionalcommits.org/) (`fix: ...`, `feat: ...`), since they determine the
+label, the release notes and the next version; [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
 
 ## Acknowledgements
 
