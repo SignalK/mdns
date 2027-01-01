@@ -60,15 +60,17 @@ jobs:
       # so report pr-title as passed on its head here; otherwise a required
       # pr-title check would hold every release PR forever.
       - name: Report pr-title on the release PR
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          gh pr list --repo "$REPO" --state open --label 'autorelease: pending' --json headRefOid --jq '.[].headRefOid' |
-            while read -r sha; do
-              gh api -X POST "repos/$REPO/statuses/$sha" -f state=success -f context=pr-title \
-                -f description='release-please title' > /dev/null
-            done
+          # Listed first, not piped, so that a failed list fails the step.
+          shas=$(gh pr list --repo "$REPO" --state open --label 'autorelease: pending' --json headRefOid --jq '.[].headRefOid')
+          for sha in $shas; do
+            gh api -X POST "repos/$REPO/statuses/$sha" -f state=success -f context=pr-title \
+              -f description='release-please title' > /dev/null
+          done
 
   # Tags pushed with GITHUB_TOKEN don't trigger tag workflows, so dispatch the
   # publish explicitly at the new tag. A job of its own, so that a failed
