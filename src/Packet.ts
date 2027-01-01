@@ -236,11 +236,8 @@ export class Packet {
   }
 
   isValid() {
-    return (
-      this.header.OPCODE === 0 &&
-      this.header.RCODE === 0 &&
-      (!this.isAnswer() || this.header.AA === 1)
-    ) // must be authoritative
+    // the AA bit is ignored on reception (RFC 6762, section 18.4)
+    return this.header.OPCODE === 0 && this.header.RCODE === 0
   }
 
   isEmpty() {

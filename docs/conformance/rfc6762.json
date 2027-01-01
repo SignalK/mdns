@@ -3,7 +3,6 @@
   "idScheme": "rfc<NNNN>-<section>-p<paragraph>-r<k>; paragraph = Nth blank-line separated paragraph of the section in the RFC text (section headings and page breaks removed); -info entries summarise paragraphs without a rule",
   "findings": {
     "F-07": "A named interface drops multicast packets whose source address is outside its own subnets.",
-    "F-11": "Responses without the AA bit are dropped, although the bit must be ignored.",
     "F-13": "A record that another responder sends with less than half of our TTL is not announced again.",
     "F-14": "An own answer is suppressed by another one even if that one has a lower TTL.",
     "F-15": "A further truncated packet of known answers does not restart the 400 to 500 ms wait.",
@@ -2566,9 +2565,7 @@
       "paragraph": 2,
       "summary": "ignores the AA bit of a response it receives",
       "level": "MUST",
-      "applicability": "gap",
-      "finding": "F-11",
-      "fixedOnBranch": "fix/accept-responses-without-aa",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": ["rfc6762.format.test.ts :: ignores the AA bit of a response it receives"]
     },

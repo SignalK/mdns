@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 85.4 %** (169 of 198 requirements covered by a passing test)
+**Progress: 85.9 %** (170 of 198 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -91,7 +91,7 @@ its paragraph unless the matrix says otherwise.
 | 18.1 | 6 | 6 | 0 | 0 | 0 | 0 |
 | 18.2 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 18.3 | 1 | 1 | 0 | 0 | 0 | 0 |
-| 18.4 | 4 | 3 | 1 | 0 | 0 | 0 |
+| 18.4 | 4 | 4 | 0 | 0 | 0 | 0 |
 | 18.5 | 3 | 3 | 0 | 0 | 0 | 0 |
 | 18.6 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 18.7 | 1 | 1 | 0 | 0 | 0 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 169 | 24 | 5 | 74 | 2 |
+| **Total** | 200 | 170 | 23 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -151,7 +151,6 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-11-p4-r1 | informational | takes a response sent to the multicast group as coming from the local link, whatever its source address | F-07: A named interface drops multicast packets whose source address is outside its own subnets. |
 | rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
 | rfc6762-16-p6-r2 | informational | matches the case of ASCII letters only, so Möwe and MÖWE are different names | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
-| rfc6762-18.4-p2-r2 | MUST | ignores the AA bit of a response it receives | F-11: Responses without the AA bit are dropped, although the bit must be ignored. (fix on branch fix/accept-responses-without-aa) |
 | rfc6762-18.14-p10-r1 | MUST NOT | does not compress the target of an SRV record in a legacy unicast reply | F-24: Legacy unicast replies compress the target of SRV records. |
 | rfc6762-AppC-p20-r1 | informational | supports names of 255 bytes plus the terminating zero | new-6: Names of 255 octets plus the terminating zero are refused. |
 | rfc6762-AppC-p23-r1 | MUST | supports names of 255 bytes plus the terminating zero | new-6: Names of 255 octets plus the terminating zero are refused. |
