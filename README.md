@@ -115,6 +115,14 @@ The [conformance overview](docs/conformance/README.md) lists every section and t
 recommendation on purpose, the [deliberate deviations](docs/conformance/README.md#deliberate-deviations)
 give the reason. `npm run conformance` updates the overview and the table above.
 
+## Deviations from the RFCs
+
+Where the library does not follow a recommendation on purpose.
+
+| Recommendation                                                                                                                    | What the library does | Why                                                                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Set the QU bit on probes and first queries ([RFC 6762, sections 5.4 and 8.1](https://www.rfc-editor.org/rfc/rfc6762#section-5.4)) | never sets it         | A unicast reply goes to port 5353, which the process often shares with Avahi or Bonjour. The kernel may then hand the reply to the other responder, and a conflict would go unnoticed. |
+
 ## Development
 
 ```
