@@ -222,11 +222,11 @@ describe('BufferWrapper', function () {
       expect(() => bytes('8161 00').readFQDN()).to.throw()
     })
 
-    it('[rfc6762-AppC-p5-r1] should refuse a name longer than 255 octets', function () {
+    it('[rfc6762-AppC-p5-r1] should allow 255 octets plus the root (RFC 6762 appendix C)', function () {
       const label = (n: number) => n.toString(16).padStart(2, '0') + '61'.repeat(n)
-      // 3 * 64 + 62 + 1 (root) = 255 octets
-      const longest = label(63).repeat(3) + label(61)
-      expect(bytes(longest + '00').readFQDN()).to.have.lengthOf(3 * 64 + 62)
+      // 3 * 64 + 63 = 255 octets, then the root
+      const longest = label(63).repeat(3) + label(62)
+      expect(bytes(longest + '00').readFQDN()).to.have.lengthOf(3 * 64 + 63)
       expect(() => bytes(label(63).repeat(4) + '00').readFQDN()).to.throw()
     })
 

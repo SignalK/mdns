@@ -389,15 +389,12 @@ describe('RFC 6762 18 message format', () => {
     })
 
     // The name below is 255 bytes plus the terminating zero: the library stops one byte short.
-    it.fails(
-      '[rfc6762-AppC-p23-r1] [rfc6762-AppC-p20-r1] supports names of 255 bytes plus the terminating zero',
-      () => {
-        const name = dotted(63, 63, 63, 62)
-        expect(nameOnWire(name).length - 4).to.equal(256)
+    it('[rfc6762-AppC-p23-r1] [rfc6762-AppC-p20-r1] supports names of 255 bytes plus the terminating zero', () => {
+      const name = dotted(63, 63, 63, 62)
+      expect(nameOnWire(name).length - 4).to.equal(256)
 
-        expect(new BufferWrapper(nameOnWire(name)).readFQDN()).to.equal(name)
-      }
-    )
+      expect(new BufferWrapper(nameOnWire(name)).readFQDN()).to.equal(name)
+    })
 
     it.fails(
       '[rfc6762-16-p2-r2] writes a name as precomposed UTF-8 (NFC) even when it was given decomposed',
