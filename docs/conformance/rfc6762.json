@@ -10,7 +10,6 @@
     "F-21": "The records learned on an interface are not flushed when its network changes.",
     "F-22": "Unicast responses are accepted although no QU question asked for them.",
     "F-23": "Names are not normalised to precomposed UTF-8 (NFC).",
-    "F-24": "Legacy unicast replies compress the target of SRV records.",
     "new-2": "The answer to a truncated query can take longer than 500 ms.",
     "new-4": "Record updates are not limited to ten a minute.",
     "new-5": "There is no way for a client to report a stale record (reconfirm)."
@@ -2811,8 +2810,7 @@
       "paragraph": 10,
       "summary": "does not compress the target of an SRV record in a legacy unicast reply",
       "level": "MUST NOT",
-      "applicability": "gap",
-      "finding": "F-24",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.traffic.test.ts :: does not compress the target of an SRV record in a legacy unicast reply"

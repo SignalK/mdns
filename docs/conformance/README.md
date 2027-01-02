@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 92.5 %** (184 of 199 requirements covered by a passing test)
+**Progress: 93.0 %** (185 of 199 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -101,7 +101,7 @@ its paragraph unless the matrix says otherwise.
 | 18.11 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 18.12 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 18.13 | 1 | 1 | 0 | 0 | 0 | 0 |
-| 18.14 | 8 | 7 | 1 | 0 | 1 | 0 |
+| 18.14 | 8 | 8 | 0 | 0 | 1 | 0 |
 | 19 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 20 | 1 | 1 | 0 | 0 | 1 | 0 |
 | 21 | 0 | 0 | 0 | 0 | 2 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 201 | 184 | 15 | 0 | 74 | 2 |
+| **Total** | 201 | 185 | 14 | 0 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -145,7 +145,6 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-10.4-p6-r1 | MUST | flushes a reported record after ten seconds without an answer | new-5: There is no way for a client to report a stale record (reconfirm). |
 | rfc6762-11-p4-r1 | informational | takes a response sent to the multicast group as coming from the local link, whatever its source address | F-07: A named interface drops multicast packets whose source address is outside its own subnets. |
 | rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are not normalised to precomposed UTF-8 (NFC). |
-| rfc6762-18.14-p10-r1 | MUST NOT | does not compress the target of an SRV record in a legacy unicast reply | F-24: Legacy unicast replies compress the target of SRV records. |
 
 ## RFC 6763 (DNS-Based Service Discovery)
 

@@ -180,20 +180,17 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       expect(Math.max(...records.map((r) => r.ttl))).to.be.at.most(10)
     })
 
-    it.fails(
-      '[rfc6762-18.14-p10-r1] does not compress the target of an SRV record in a legacy unicast reply',
-      async () => {
-        const sent = await s.ask(legacyQuery(), 1100, REMOTE, 41234)
-        const srv = sent.flatMap(({ packet }) => packet.answers).find((r) => r.rrtype === RType.SRV)
-        expect(srv).to.be.instanceOf(SRVRecord)
+    it('[rfc6762-18.14-p10-r1] does not compress the target of an SRV record in a legacy unicast reply', async () => {
+      const sent = await s.ask(legacyQuery(), 1100, REMOTE, 41234)
+      const srv = sent.flatMap(({ packet }) => packet.answers).find((r) => r.rrtype === RType.SRV)
+      expect(srv).to.be.instanceOf(SRVRecord)
 
-        // the SRV rdata ends with the target "boat.local." written in full (no 0xC0 pointer)
-        const buf = sent[0].raw
-        const target = Buffer.from('\x04boat\x05local\x00', 'latin1')
-        const rdata = buf.indexOf(Buffer.from([0x1f, 0x90])) // port 8080 in the SRV rdata
-        expect(buf.subarray(rdata + 2, rdata + 2 + target.length).equals(target)).to.equal(true)
-      }
-    )
+      // the SRV rdata ends with the target "boat.local." written in full (no 0xC0 pointer)
+      const buf = sent[0].raw
+      const target = Buffer.from('\x04boat\x05local\x00', 'latin1')
+      const rdata = buf.indexOf(Buffer.from([0x1f, 0x90])) // port 8080 in the SRV rdata
+      expect(buf.subarray(rdata + 2, rdata + 2 + target.length).equals(target)).to.equal(true)
+    })
   })
 
   describe('7.1 known-answer suppression', () => {
