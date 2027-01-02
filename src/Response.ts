@@ -17,6 +17,7 @@ const ONE_SECOND = 1000
 // interface get the same Packet for a query, and several of them can own the
 // same record: every Advertisement has its own host name responder with the
 // host's A and AAAA records. Without this, each of them sends the same answer.
+const queryDelays = new WeakMap<Packet, number>()
 const unicastAnswered = new WeakMap<Packet, RecordCollection<ResourceRecord>>()
 
 let counter = 0
@@ -90,6 +91,19 @@ export class MulticastResponse extends EventEmitter {
     this._delay = records.some((record) => !record.isUnique) ? misc.random(20, 120) : 0
     this._answers.addEach(records)
 
+    return this
+  }
+
+  /**
+   * Waits 20 to 120 ms even if every record is unique, for a query with several
+   * questions. All responders wait equally long for the same query: one that
+   * was faster would send the others' records as additionals, and their own
+   * answers would then be held back for a second. Call after add().
+   */
+  delayed(query: Packet) {
+    const delay = queryDelays.get(query) ?? misc.random(20, 120)
+    queryDelays.set(query, delay)
+    this._delay = delay
     return this
   }
 

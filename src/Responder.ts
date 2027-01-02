@@ -731,7 +731,10 @@ export class Responder extends StateMachine {
     if (multicast.length) {
       // [debug]: Answering question with a multicast response. (${this._id});
 
-      this.createMulticastResponse().add(multicast).start()
+      const response = this.createMulticastResponse().add(multicast)
+      // another host may answer the other questions (RFC 6762, section 6.3)
+      if (questions.length > 1) response.delayed(packet)
+      response.start()
     }
 
     if (unicast.length) {

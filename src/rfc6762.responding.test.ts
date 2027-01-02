@@ -221,16 +221,13 @@ describe('RFC 6762 6 Responding', () => {
       }
     })
 
-    it.fails(
-      '[rfc6762-6.3-p2-r1] delays the answers to a query with several questions by 20 to 120 ms',
-      async () => {
-        // both answers are unique, but another host may answer the other question
-        const sent = await s.ask(
-          query([q('boat.local.', RType.A), q('Inst._http._tcp.local.', 33)]),
-          5
-        )
-        expect(sent).to.have.lengthOf(0)
-      }
-    )
+    it('[rfc6762-6.3-p2-r1] delays the answers to a query with several questions by 20 to 120 ms', async () => {
+      // both answers are unique, but another host may answer the other question
+      const sent = await s.ask(
+        query([q('boat.local.', RType.A), q('Inst._http._tcp.local.', 33)]),
+        5
+      )
+      expect(sent).to.have.lengthOf(0)
+    })
   })
 })

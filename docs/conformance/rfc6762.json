@@ -4,7 +4,6 @@
   "findings": {
     "F-07": "A named interface drops multicast packets whose source address is outside its own subnets.",
     "F-15": "A further truncated packet of known answers does not restart the 400 to 500 ms wait.",
-    "F-16": "A query with several questions is answered without the random delay.",
     "F-17": "Responses that are pending at the same time are not aggregated into one.",
     "F-18": "While probing, conflicts before the first probe count, and answers of another record type do not.",
     "F-21": "The records learned on an interface are not flushed when its network changes.",
@@ -778,8 +777,7 @@
       "paragraph": 2,
       "summary": "delays the answers to a query with several questions by 20 to 120 ms",
       "level": "SHOULD",
-      "applicability": "gap",
-      "finding": "F-16",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.responding.test.ts :: delays the answers to a query with several questions by 20 to 120 ms"

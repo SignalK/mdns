@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 93.0 %** (185 of 199 requirements covered by a passing test)
+**Progress: 93.5 %** (186 of 199 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -53,7 +53,7 @@ its paragraph unless the matrix says otherwise.
 | 6 | 19 | 17 | 2 | 0 | 1 | 0 |
 | 6.1 | 12 | 12 | 0 | 0 | 2 | 0 |
 | 6.2 | 4 | 4 | 0 | 0 | 1 | 0 |
-| 6.3 | 2 | 1 | 1 | 0 | 0 | 0 |
+| 6.3 | 2 | 2 | 0 | 0 | 0 | 0 |
 | 6.4 | 1 | 0 | 1 | 0 | 0 | 0 |
 | 6.5 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 6.6 | 4 | 4 | 0 | 0 | 1 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 201 | 185 | 14 | 0 | 74 | 2 |
+| **Total** | 201 | 186 | 13 | 0 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -131,7 +131,6 @@ its paragraph unless the matrix says otherwise.
 
 | Id | Level | Summary | Finding |
 |---|---|---|---|
-| rfc6762-6.3-p2-r1 | SHOULD | delays the answers to a query with several questions by 20 to 120 ms | F-16: A query with several questions is answered without the random delay. |
 | rfc6762-6.4-p1-r1 | SHOULD | aggregates the answers to two queries that arrive close together into one response | F-17: Responses that are pending at the same time are not aggregated into one. |
 | rfc6762-6-p11-r2 | SHOULD | has answered a truncated query by 500 ms | new-2: The answer to a truncated query can take longer than 500 ms. |
 | rfc6762-6-p16-r1 | MUST | ignores a unicast response that does not answer a recent QU question of its own | F-22: Unicast responses are accepted although no QU question asked for them. |
