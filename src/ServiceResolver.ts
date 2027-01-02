@@ -8,7 +8,14 @@ import { TimerContainer } from './TimerContainer.js'
 import { StateMachine } from './StateMachine.js'
 
 import { RType } from './constants.js'
-import { AAAARecord, ARecord, ResourceRecord, SRVRecord, TXTRecord } from './ResourceRecord.js'
+import {
+  AAAARecord,
+  ARecord,
+  NSECRecord,
+  ResourceRecord,
+  SRVRecord,
+  TXTRecord
+} from './ResourceRecord.js'
 import { NetworkInterface } from './NetworkInterface.js'
 import { Packet } from './Packet.js'
 import { Service } from './Service.js'
@@ -85,10 +92,11 @@ export class ServiceResolver extends StateMachine {
   states = {
     unresolved: {
       enter: () => {
-        // Give resolver 10s to query and resolve. If it can't find
-        // all the records it needs in 10s then something is probably wrong
+        // Give resolver 10s to query and resolve. If only the TXT record is
+        // missing then, it is taken to be empty; without any of the others
+        // something is probably wrong and the resolver stops
 
-        this._timers.set('timeout', () => this.transition('stopped'), 10 * 1000)
+        this._timers.set('timeout', () => this._onResolveTimeout(), 10 * 1000)
 
         this._queryForMissing()
       },
@@ -118,12 +126,21 @@ export class ServiceResolver extends StateMachine {
         const changed = this._reported !== undefined && this._reported !== this._snapshot()
         this._reported = this._snapshot()
 
+        // the TXT answer may only have been lost, so keep asking for it. Before
+        // 'resolved' is emitted, as a listener may stop the resolver right there
+        if (this._txtAssumed) {
+          this._sendQueries([{ name: this.fullname, qtype: RType.TXT }])
+        }
+
         this.emit('resolved')
         if (changed) this.emit('updated')
       },
 
       incomingRecords: (records: ResourceRecord[]) => {
+        const wasAssumed = this._txtAssumed
         const wasUpdated = this._processRecords(records)
+
+        if (wasAssumed && !this._txtAssumed) this._cancelQueries()
 
         if (!this.isResolved()) this.transition('unresolved')
         else if (wasUpdated) {
@@ -407,6 +424,10 @@ export class ServiceResolver extends StateMachine {
     if (SRV) this._processSRV(SRV)
     if (TXT) this._processTXT(TXT)
 
+    // an NSEC that leaves TXT out says there is none (RFC 6762, section 6.1)
+    const NSEC = findOne({ rrtype: RType.NSEC, name: this.fullname }) as NSECRecord
+    if (NSEC && !TXT && !this.txtRaw && !NSEC.existing.includes(RType.TXT)) this._assumeEmptyTXT()
+
     if (!this.target) return this._changed
 
     const As = findAll({ rrtype: RType.A, name: this.target }) as ARecord[]
@@ -416,6 +437,38 @@ export class ServiceResolver extends StateMachine {
     if (AAAAs.length) AAAAs.forEach((AAAA) => this._processAddress(AAAA))
 
     return this._changed
+  }
+
+  /**
+   * A missing TXT record means the same as an empty one (RFC 6763, section
+   * 6.1). A device that has none may just stay silent about it, so a service
+   * that has everything else is resolved when the time for resolving is up.
+   */
+  _onResolveTimeout() {
+    if (!this.txtRaw) this._assumeEmptyTXT()
+    this.transition(this.isResolved() ? 'resolved' : 'stopped')
+  }
+
+  /**
+   * Resolves right away if the TXT record is all that is missing, for a caller
+   * that cannot wait for the timeout. Returns whether it did.
+   */
+  _resolveWithoutTXT() {
+    if (this.txtRaw || !this.target || !this.port || !this.addresses.length) return false
+
+    this._assumeEmptyTXT()
+    this.transition('resolved')
+    return true
+  }
+
+  /** Whether the empty TXT stands in for a record that has not been seen. */
+  private _txtAssumed = false
+
+  _assumeEmptyTXT() {
+    this._txtAssumed = true
+    this.txt = {}
+    this.txtRaw = {}
+    this._changed = true
   }
 
   /** The service data as last reported by 'resolved' or 'updated'. */
@@ -454,6 +507,8 @@ export class ServiceResolver extends StateMachine {
   }
 
   _processTXT(record: TXTRecord) {
+    this._txtAssumed = false
+
     if (!misc.equals(this.txtRaw, record.txtRaw)) {
       this.txtRaw = record.txtRaw
       this.txt = record.txt
@@ -482,7 +537,9 @@ export class ServiceResolver extends StateMachine {
     if (!this.target) questions.push({ name: this.fullname, qtype: RType.SRV })
 
     // get missing TXT
-    if (!this.txtRaw) questions.push({ name: this.fullname, qtype: RType.TXT })
+    if (!this.txtRaw || this._txtAssumed) {
+      questions.push({ name: this.fullname, qtype: RType.TXT })
+    }
 
     // get missing A/AAAA
     if (this.target && !this.addresses.length) {

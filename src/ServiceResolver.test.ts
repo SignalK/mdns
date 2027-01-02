@@ -12,7 +12,8 @@ import {
   PTRRecord,
   ResourceRecord,
   SRVRecord,
-  TXTRecord
+  TXTRecord,
+  NSECRecord
 } from './ResourceRecord.js'
 import { RType } from './constants.js'
 import { ExpiringRecordCollection } from './ExpiringRecordCollection.js'
@@ -326,6 +327,51 @@ describe('ServiceResolver', () => {
       resolver._onExpired(TXT)
 
       expect(resolver.transition).to.been.calledWith('unresolved')
+    })
+  })
+
+  describe('an assumed empty TXT record', () => {
+    const resolved = () => {
+      const { resolver } = harness()
+      resolver.target = target
+      resolver.port = 1
+      resolver.addresses = ['1.1.1.1']
+      const ask = sinon.spy(resolver, '_sendQueries')
+      const cancel = sinon.spy(resolver, '_cancelQueries')
+      return { resolver, ask, cancel }
+    }
+
+    it('should keep asking for the record, and report it when it comes', () => {
+      const { resolver, ask, cancel } = resolved()
+      const updated = sinon.spy()
+      resolver.on('updated', updated)
+
+      expect(resolver._resolveWithoutTXT()).to.equal(true)
+      expect(ask).to.have.been.calledOnceWith([{ name: fullname, qtype: RType.TXT }])
+      cancel.resetHistory()
+
+      resolver.handle('incomingRecords', [new TXTRecord({ name: fullname, txt: { a: 'b' } })])
+
+      expect(cancel).to.have.been.called
+      expect(updated).to.have.been.calledOnce
+      expect(resolver.txt).to.deep.equal({ a: 'b' })
+      resolver.stop()
+    })
+
+    it('should not ask once a listener has stopped the resolver', () => {
+      const { resolver, ask, cancel } = resolved()
+      resolver.once('resolved', () => resolver.stop())
+
+      resolver._resolveWithoutTXT()
+
+      expect(cancel).to.have.been.calledAfter(ask)
+    })
+
+    it('should not stand in for any other missing record', () => {
+      const { resolver } = resolved()
+      resolver.addresses = []
+
+      expect(resolver._resolveWithoutTXT()).to.equal(false)
     })
   })
 
@@ -932,6 +978,30 @@ describe('ServiceResolver', () => {
 
         cleanUp()
       })
+    })
+
+    it('should resolve without a TXT record when the time is up (RFC 6763 section 6.1)', () => {
+      const { resolver } = harness()
+      const resolved = sinon.stub()
+      resolver.on('resolved', resolved)
+
+      resolver.start([SRV, A])
+      vi.advanceTimersByTime(10 * 1000 - 1)
+      expect(resolved).to.not.have.been.called
+
+      vi.advanceTimersByTime(1)
+      expect(resolved).to.have.been.calledOnce
+      expect(resolver.service().txt).to.eql({})
+    })
+
+    it('should resolve at once when an NSEC denies the TXT record (RFC 6762 section 6.1)', () => {
+      const { resolver } = harness()
+      const NSEC = new NSECRecord({ name: fullname, existing: [RType.SRV] })
+
+      resolver.start([SRV, A, NSEC])
+
+      expect(resolver.state).to.equal('resolved')
+      expect(resolver.service().txtRaw).to.eql({})
     })
 
     it('should ignore interface and cache events in stopped state', () => {

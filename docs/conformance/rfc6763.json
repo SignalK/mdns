@@ -3,7 +3,6 @@
   "idScheme": "rfc<NNNN>-<section>-p<paragraph>-r<k>; paragraph = Nth blank-line separated paragraph of the section in the RFC text (section headings and page breaks removed); -info entries summarise paragraphs without a rule",
   "findings": {
     "F-23": "Names are not normalised to precomposed UTF-8 (NFC).",
-    "new-7": "A service without a TXT record is never reported as resolved.",
     "new-8": "SRV priority and weight are ignored."
   },
   "entries": [
@@ -325,8 +324,7 @@
       "paragraph": 9,
       "summary": "takes a service with no TXT record as one with an empty TXT record",
       "level": "informational",
-      "applicability": "gap",
-      "finding": "new-7",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6763.discovery.test.ts :: takes a service with no TXT record as one with an empty TXT record"

@@ -132,6 +132,9 @@ export class MulticastDNS {
       }
 
       const timer = setTimeout(() => {
+        // a device without a TXT record may just stay silent about it
+        if (resolver._resolveWithoutTXT()) return
+
         reject(new Error('Resolve service timed out'))
         stop()
       }, options.timeout || 2000)

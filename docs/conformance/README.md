@@ -160,7 +160,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6763 (DNS-Based Service Discovery)
 
-**Progress: 92.1 %** (35 of 38 requirements covered by a passing test)
+**Progress: 94.7 %** (36 of 38 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -176,7 +176,7 @@ its paragraph unless the matrix says otherwise.
 | 4.3 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 5 | 2 | 1 | 1 | 0 | 1 | 0 |
 | 6 | 1 | 1 | 0 | 0 | 1 | 0 |
-| 6.1 | 4 | 3 | 1 | 0 | 1 | 0 |
+| 6.1 | 4 | 4 | 0 | 0 | 1 | 0 |
 | 6.2 | 1 | 1 | 0 | 0 | 1 | 0 |
 | 6.3 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 6.4 | 4 | 4 | 0 | 0 | 2 | 0 |
@@ -213,7 +213,7 @@ its paragraph unless the matrix says otherwise.
 | AppE | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 38 | 35 | 3 | 0 | 54 | 0 |
+| **Total** | 38 | 36 | 2 | 0 | 54 | 0 |
 
 ### Known gaps
 
@@ -221,5 +221,4 @@ its paragraph unless the matrix says otherwise.
 |---|---|---|---|
 | rfc6763-4.1.3-p3-r1 | MAY | writes an instance name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are not normalised to precomposed UTF-8 (NFC). |
 | rfc6763-5-p3-r1 | MUST | uses the SRV record with the lowest priority, and picks among equals by weight | new-8: SRV priority and weight are ignored. |
-| rfc6763-6.1-p9-r1 | informational | takes a service with no TXT record as one with an empty TXT record | new-7: A service without a TXT record is never reported as resolved. |
 
