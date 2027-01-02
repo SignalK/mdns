@@ -1,6 +1,6 @@
 {
   "name": "@signalk/mdns",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Fully featured mDNS and DNS-SD implementation in Typescript",
   "publishConfig": {
     "access": "public"
