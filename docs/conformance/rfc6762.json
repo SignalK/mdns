@@ -11,7 +11,6 @@
     "F-22": "Unicast responses are accepted although no QU question asked for them.",
     "F-23": "Names are not normalised to precomposed UTF-8 (NFC).",
     "F-24": "Legacy unicast replies compress the target of SRV records.",
-    "new-1": "A known answer with exactly half of the TTL does not suppress the answer.",
     "new-2": "The answer to a truncated query can take longer than 500 ms.",
     "new-4": "Record updates are not limited to ten a minute.",
     "new-5": "There is no way for a client to report a stale record (reconfirm)."
@@ -1158,8 +1157,7 @@
       "paragraph": 4,
       "summary": "does not answer when the answer is known with exactly half its TTL",
       "level": "MUST NOT",
-      "applicability": "gap",
-      "finding": "new-1",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.traffic.test.ts :: does not answer when the answer is known with exactly half its TTL"

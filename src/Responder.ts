@@ -697,8 +697,8 @@ export class Responder extends StateMachine {
         if (!record.canAnswer(question)) return
         const knownAnswer = knownAnswers.get(record)
 
-        // suppress known answers if the answer's TTL is still above 50%
-        if (knownAnswer && knownAnswer.ttl > record.ttl / 2) {
+        // suppress known answers if the answer's TTL is still at least 50%
+        if (knownAnswer && knownAnswer.ttl >= record.ttl / 2) {
           suppressed.push(record)
           answered = true
 
