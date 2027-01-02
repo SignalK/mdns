@@ -3,7 +3,7 @@ import { expect } from 'chai'
 import sinon from 'sinon'
 
 import { running, response, query, q, REMOTE, LOCAL } from './rfc.harness.js'
-import { ARecord, PTRRecord, SRVRecord } from './ResourceRecord.js'
+import { ARecord, PTRRecord, SRVRecord, TXTRecord } from './ResourceRecord.js'
 import { RType } from './constants.js'
 
 vi.useFakeTimers()
@@ -340,6 +340,32 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       await vi.advanceTimersByTimeAsync(10)
 
       expect(s.sent).to.have.lengthOf(2)
+    })
+  })
+
+  describe('6 delaying responses', () => {
+    it('[rfc6762-6-p5-r1] can hold a response back for 400 to 500 ms', async () => {
+      sinon.stub(Math, 'random').returns(0)
+      s.receive(query([q('_http._tcp.local.', RType.PTR)], { truncated: true }))
+
+      await vi.advanceTimersByTimeAsync(399)
+      expect(s.sent).to.have.lengthOf(0)
+      await vi.advanceTimersByTimeAsync(101)
+      expect(s.sent).to.have.lengthOf(1)
+    })
+  })
+
+  describe('17 message size', () => {
+    it('[rfc6762-17-p6-r1] keeps every packet below 9000 bytes with its IP and UDP headers', async () => {
+      const records = Array.from(
+        { length: 40 },
+        (_, i) => new TXTRecord({ name: `n${i}.local.`, txt: { a: 'x'.repeat(250) }, ttl: 120 })
+      )
+      s.sent.length = 0
+      s.intf.send(response(records))
+
+      expect(s.sent.flatMap(({ packet }) => packet.answers)).to.have.lengthOf(40)
+      s.sent.forEach(({ raw }) => expect(raw.length).to.be.at.most(9000 - 40 - 8))
     })
   })
 })

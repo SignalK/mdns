@@ -179,11 +179,13 @@
       "id": "rfc6762-5-p2-r1",
       "section": "5",
       "paragraph": 2,
-      "summary": "Rule of this paragraph (begins \"Except in the rare case of a ...\")",
+      "summary": "queries for its unique names and answers nothing until it has verified them",
       "level": "MUST",
       "applicability": "implemented",
-      "reviewed": false,
-      "tests": []
+      "reviewed": true,
+      "tests": [
+        "rfc6762.probing.test.ts :: queries for its unique names and answers nothing until it has verified them"
+      ]
     },
     {
       "id": "rfc6762-5.2-info",
@@ -824,11 +826,11 @@
       "id": "rfc6762-6-p5-r1",
       "section": "6",
       "paragraph": 5,
-      "summary": "Rule of this paragraph (begins \"A Multicast DNS responder on Ethernet [IEEE.802.3] ...\")",
+      "summary": "can hold a response back for 400 to 500 ms",
       "level": "SHOULD",
       "applicability": "implemented",
-      "reviewed": false,
-      "tests": []
+      "reviewed": true,
+      "tests": ["rfc6762.traffic.test.ts :: can hold a response back for 400 to 500 ms"]
     },
     {
       "id": "rfc6762-6.5-info",
@@ -1379,11 +1381,13 @@
       "id": "rfc6762-8.1-p6-r1",
       "section": "8.1",
       "paragraph": 6,
-      "summary": "Rule of this paragraph (begins \"In order to allow services to announce ...\")",
+      "summary": "defends a name against a probe at once, without a random delay",
       "level": "SHOULD",
       "applicability": "implemented",
-      "reviewed": false,
-      "tests": []
+      "reviewed": true,
+      "tests": [
+        "rfc6762.probing.test.ts :: defends a name against a probe at once, without a random delay"
+      ]
     },
     {
       "id": "rfc6762-8.1-p7-r1",
@@ -1926,11 +1930,13 @@
       "id": "rfc6762-10.2-p1-r1",
       "section": "10.2",
       "paragraph": 1,
-      "summary": "Rule of this paragraph (begins \"Whenever a host has a resource record ...\")",
+      "summary": "probes its unique records again after waking from sleep, before announcing them",
       "level": "MUST",
       "applicability": "implemented",
-      "reviewed": false,
-      "tests": []
+      "reviewed": true,
+      "tests": [
+        "rfc6762.probing.test.ts :: probes its unique records again after waking from sleep, before announcing them"
+      ]
     },
     {
       "id": "rfc6762-10.2-p2-r1",
@@ -2430,11 +2436,13 @@
       "id": "rfc6762-17-p6-r1",
       "section": "17",
       "paragraph": 6,
-      "summary": "Rule of this paragraph (begins \"Even when fragmentation is used, a Multicast ...\")",
+      "summary": "keeps every packet below 9000 bytes with its IP and UDP headers",
       "level": "MUST NOT",
       "applicability": "implemented",
-      "reviewed": false,
-      "tests": []
+      "reviewed": true,
+      "tests": [
+        "rfc6762.traffic.test.ts :: keeps every packet below 9000 bytes with its IP and UDP headers"
+      ]
     },
     {
       "id": "rfc6762-18-info",
