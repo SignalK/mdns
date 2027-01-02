@@ -7,7 +7,7 @@ import * as misc from './misc.js'
 import { NetworkInterface } from './NetworkInterface.js'
 
 import { RType } from './constants.js'
-import { ResourceRecord } from './ResourceRecord.js'
+import { ResourceRecord, SRVRecord } from './ResourceRecord.js'
 import { QueryRecord } from './QueryRecord.js'
 import { NetworkPort } from './NetworkPort.js'
 
@@ -482,6 +482,7 @@ export class UnicastResponse extends EventEmitter {
       const clone = record.clone()
       clone.isUnique = false
       clone.ttl = 10
+      if (clone instanceof SRVRecord) clone.compressTarget = false
       return clone
     }
 

@@ -244,7 +244,7 @@ export class BufferWrapper {
    *
    * @param {string} name
    */
-  writeFQDN(name: string) {
+  writeFQDN(name: string, compress = true) {
     // convert name into an array of buffers
     const labels = splitLabels(name)
       .map(unescapeLabel)
@@ -262,7 +262,7 @@ export class BufferWrapper {
     labels.push(Buffer.alloc(1))
 
     // compress
-    const compressed = this._getCompressedLabels(labels)
+    const compressed = compress ? this._getCompressedLabels(labels) : labels
     compressed.forEach((label) => this.add(label))
   }
 

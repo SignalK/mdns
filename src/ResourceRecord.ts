@@ -688,6 +688,8 @@ export class SRVRecord extends ResourceRecord {
   }
 
   target: string
+  /** Off in legacy unicast replies (RFC 6762, section 18.14). */
+  compressTarget = true
   port: number
   priority: number
   weight: number
@@ -703,7 +705,7 @@ export class SRVRecord extends ResourceRecord {
     wrapper.writeUInt16BE(this.priority)
     wrapper.writeUInt16BE(this.weight)
     wrapper.writeUInt16BE(this.port)
-    wrapper.writeFQDN(this.target)
+    wrapper.writeFQDN(this.target, this.compressTarget)
   }
 
   _hashRData() {
