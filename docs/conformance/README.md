@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 87.9 %** (174 of 198 requirements covered by a passing test)
+**Progress: 88.4 %** (175 of 198 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -56,7 +56,7 @@ its paragraph unless the matrix says otherwise.
 | 6.3 | 2 | 1 | 1 | 0 | 0 | 0 |
 | 6.4 | 1 | 0 | 1 | 0 | 0 | 0 |
 | 6.5 | 2 | 2 | 0 | 0 | 1 | 0 |
-| 6.6 | 4 | 3 | 1 | 0 | 1 | 0 |
+| 6.6 | 4 | 4 | 0 | 0 | 1 | 0 |
 | 6.7 | 4 | 4 | 0 | 0 | 0 | 0 |
 | 7 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 7.1 | 5 | 4 | 1 | 0 | 1 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 174 | 19 | 5 | 74 | 2 |
+| **Total** | 200 | 175 | 18 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -133,7 +133,6 @@ its paragraph unless the matrix says otherwise.
 |---|---|---|---|
 | rfc6762-6.3-p2-r1 | SHOULD | delays the answers to a query with several questions by 20 to 120 ms | F-16: A query with several questions is answered without the random delay. |
 | rfc6762-6.4-p1-r1 | SHOULD | aggregates the answers to two queries that arrive close together into one response | F-17: Responses that are pending at the same time are not aggregated into one. |
-| rfc6762-6.6-p6-r1 | MUST | announces a record another responder sent with a TTL below half of its own | F-13: A record that another responder sends with less than half of our TTL is not announced again. |
 | rfc6762-6-p11-r2 | SHOULD | has answered a truncated query by 500 ms | new-2: The answer to a truncated query can take longer than 500 ms. |
 | rfc6762-6-p16-r1 | MUST | ignores a unicast response that does not answer a recent QU question of its own | F-22: Unicast responses are accepted although no QU question asked for them. |
 | rfc6762-7.1-p4-r3 | MUST NOT | does not answer when the answer is known with exactly half its TTL | new-1: A known answer with exactly half of the TTL does not suppress the answer. |

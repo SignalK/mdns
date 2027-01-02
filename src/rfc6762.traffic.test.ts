@@ -76,18 +76,42 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       expect(sent).to.have.lengthOf(0)
     })
 
-    it.fails(
-      '[rfc6762-6.6-p6-r1] announces a record another responder sent with a TTL below half of its own',
-      async () => {
-        const sent = await s.ask(response([boatA(30)]), 2000)
+    it('[rfc6762-6.6-p6-r1] announces a record another responder sent with a TTL below half of its own', async () => {
+      const sent = await s.ask(response([boatA(30)]), 2000)
 
-        expect(
-          sent.some(({ packet }) =>
-            packet.answers.some((r) => r.rrtype === RType.A && r.ttl === 120)
-          )
-        ).to.equal(true)
-      }
-    )
+      expect(
+        sent.some(({ packet }) => packet.answers.some((r) => r.rrtype === RType.A && r.ttl === 120))
+      ).to.equal(true)
+    })
+  })
+
+  describe('6.6 correcting a short TTL', () => {
+    const corrections = (sent: Stack['sent']) =>
+      sent.filter(({ packet }) => packet.answers.some((r) => r.rrtype === RType.A && r.ttl === 120))
+
+    it('[rfc6762-6.6-p6-r1] corrects a TTL that arrives right after it sent the record, once the second has passed', async () => {
+      s.sent.length = 0
+      s.receive(query([q('boat.local.', RType.A)]))
+      await vi.advanceTimersByTimeAsync(30)
+      s.receive(response([boatA(30)]))
+      await vi.advanceTimersByTimeAsync(2000)
+
+      const [answer, correction, ...more] = corrections(s.sent)
+      expect(more).to.have.lengthOf(0)
+      expect(correction!.at - answer!.at).to.be.at.least(1000)
+    })
+
+    it('[rfc6762-6.6-p6-r1] announces only the record that was given the short TTL', async () => {
+      const sent = await s.ask(response([boatA(30)]), 2000)
+
+      expect(sent.flatMap(({ packet }) => packet.answers).map((r) => r.rrtype)).to.eql([RType.A])
+    })
+
+    it('[rfc6762-6.6-p6-r1] corrects a short TTL given by another responder on this machine', async () => {
+      const sent = await s.ask(response([boatA(30)]), 2000, LOCAL)
+
+      expect(corrections(sent)).to.have.lengthOf(1)
+    })
   })
 
   describe('6.7 legacy unicast responses', () => {
@@ -248,7 +272,8 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       sinon.stub(Math, 'random').returns(0.9)
       s.receive(query([q('_http._tcp.local.', RType.PTR)]))
       await vi.advanceTimersByTimeAsync(50)
-      s.receive(response([ptr(100)]), '192.168.0.60')
+      // above half of ours, so it is not announced again (section 6.6)
+      s.receive(response([ptr(3000)]), '192.168.0.60')
       await vi.advanceTimersByTimeAsync(1000)
 
       expect(
