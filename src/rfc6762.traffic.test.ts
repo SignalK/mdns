@@ -256,17 +256,31 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       expect(s.sent).to.have.lengthOf(0)
     })
 
-    it.fails(
-      '[rfc6762-7.2-p4-r1] waits another 400 to 500 ms after a following packet that is truncated too',
-      async () => {
-        s.receive(truncated())
+    it('[rfc6762-7.2-p4-r1] waits another 400 to 500 ms after a following packet that is truncated too', async () => {
+      sinon.stub(Math, 'random').returns(0.999)
+      s.receive(truncated())
+      await vi.advanceTimersByTimeAsync(300)
+      s.receive(continuation([], true))
+      await vi.advanceTimersByTimeAsync(399) // 300 + 399 < 300 + 400
+
+      expect(s.sent).to.have.lengthOf(0)
+      await vi.advanceTimersByTimeAsync(222) // 300 + 500, and 120 for a shared answer
+      expect(s.sent).to.have.lengthOf(1)
+    })
+
+    it('answers after 2 s even if truncated packets keep coming', async () => {
+      sinon.stub(Math, 'random').returns(0.999)
+      s.receive(truncated())
+
+      for (let passed = 300; passed < 2000; passed += 300) {
         await vi.advanceTimersByTimeAsync(300)
         s.receive(continuation([], true))
-        await vi.advanceTimersByTimeAsync(399) // 300 + 399 < 300 + 400
-
-        expect(s.sent).to.have.lengthOf(0)
       }
-    )
+      expect(s.sent).to.have.lengthOf(0)
+
+      await vi.advanceTimersByTimeAsync(322) // 2000, and 120 for a shared answer
+      expect(s.sent).to.have.lengthOf(1)
+    })
   })
 
   describe('7.4 duplicate answer suppression', () => {

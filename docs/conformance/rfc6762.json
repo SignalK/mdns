@@ -3,7 +3,6 @@
   "idScheme": "rfc<NNNN>-<section>-p<paragraph>-r<k>; paragraph = Nth blank-line separated paragraph of the section in the RFC text (section headings and page breaks removed); -info entries summarise paragraphs without a rule",
   "findings": {
     "F-07": "A named interface drops multicast packets whose source address is outside its own subnets.",
-    "F-15": "A further truncated packet of known answers does not restart the 400 to 500 ms wait.",
     "F-17": "Responses that are pending at the same time are not aggregated into one.",
     "F-18": "While probing, conflicts before the first probe count, and answers of another record type do not.",
     "F-21": "The records learned on an interface are not flushed when its network changes.",
@@ -1237,8 +1236,7 @@
       "paragraph": 4,
       "summary": "waits another 400 to 500 ms after a following packet that is truncated too",
       "level": "SHOULD",
-      "applicability": "gap",
-      "finding": "F-15",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.traffic.test.ts :: waits another 400 to 500 ms after a following packet that is truncated too"

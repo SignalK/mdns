@@ -20,6 +20,8 @@ const ONE_SECOND = 1000
 // RFC 6762 7.2: wait 400-500 ms for the rest of a truncated query's known answers
 const TRUNCATED_WAIT_MIN_MS = 400
 const TRUNCATED_WAIT_MAX_MS = 500
+// but not for ever: a host that never stops would never be answered
+const TRUNCATED_LIMIT_MS = 2000
 
 /**
  * Make ids, just to keep track of which responder is which in debug messages
@@ -637,6 +639,8 @@ export class Responder extends StateMachine {
       pending.questions.push(...packet.questions)
       pending.knownAnswers.push(...packet.answers)
       pending.open = !!packet.header.TC
+      // still more to come, so wait for it (RFC 6762, section 7.2)
+      if (pending.open) this._waitForRest(key)
       return
     }
 
@@ -648,13 +652,11 @@ export class Responder extends StateMachine {
         packet,
         questions: [...packet.questions],
         knownAnswers: [...packet.answers],
-        open: true
+        open: true,
+        deadline: Date.now() + TRUNCATED_LIMIT_MS
       })
 
-      const delay =
-        TRUNCATED_WAIT_MIN_MS + Math.random() * (TRUNCATED_WAIT_MAX_MS - TRUNCATED_WAIT_MIN_MS)
-
-      this._timers.set(`truncated ${key}`, () => this._answerTruncated(key), delay)
+      this._waitForRest(key)
       return
     }
 
@@ -663,8 +665,27 @@ export class Responder extends StateMachine {
 
   private _truncated = new Map<
     string,
-    { packet: Packet; questions: QueryRecord[]; knownAnswers: ResourceRecord[]; open: boolean }
+    {
+      packet: Packet
+      questions: QueryRecord[]
+      knownAnswers: ResourceRecord[]
+      open: boolean
+      deadline: number
+    }
   >()
+
+  private _waitForRest(key: string) {
+    const delay =
+      TRUNCATED_WAIT_MIN_MS + Math.random() * (TRUNCATED_WAIT_MAX_MS - TRUNCATED_WAIT_MIN_MS)
+
+    const left = this._truncated.get(key)!.deadline - Date.now()
+
+    this._timers.set(
+      `truncated ${key}`,
+      () => this._answerTruncated(key),
+      Math.max(0, Math.min(delay, left))
+    )
+  }
 
   /** Answers a truncated query with all the questions and known answers it brought. */
   private _answerTruncated(key: string) {
