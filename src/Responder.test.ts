@@ -826,6 +826,25 @@ describe('Responder', () => {
       expect(responder.transition).to.not.have.been.called
     })
 
+    it('should announce again when another responder gives less than half the TTL (RFC 6762 section 6.6)', () => {
+      const { responder } = harness(records, bridgeable)
+      sinon.stub(responder, 'transition')
+      sinon.stub(responder, '_sendAnnouncement')
+      const own = records[0]!
+      const copy = own.clone()
+
+      const packet = new Packet()
+      copy.ttl = Math.ceil(own.ttl / 2)
+      packet.setAnswers([copy])
+      responder._onAnswer(packet)
+      expect(responder._sendAnnouncement).to.not.have.been.called
+
+      copy.ttl = Math.floor(own.ttl / 2) - 1
+      responder._onAnswer(packet)
+      expect(responder._sendAnnouncement).to.have.been.calledOnce
+      expect(responder.transition).to.not.have.been.called
+    })
+
     it('should do nothing with non-conflicting answers', () => {
       const { responder } = harness(records, bridgeable)
       sinon.stub(responder, 'transition')

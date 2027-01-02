@@ -3,7 +3,6 @@
   "idScheme": "rfc<NNNN>-<section>-p<paragraph>-r<k>; paragraph = Nth blank-line separated paragraph of the section in the RFC text (section headings and page breaks removed); -info entries summarise paragraphs without a rule",
   "findings": {
     "F-07": "A named interface drops multicast packets whose source address is outside its own subnets.",
-    "F-13": "A record that another responder sends with less than half of our TTL is not announced again.",
     "F-15": "A further truncated packet of known answers does not restart the 400 to 500 ms wait.",
     "F-16": "A query with several questions is answered without the random delay.",
     "F-17": "Responses that are pending at the same time are not aggregated into one.",
@@ -920,8 +919,7 @@
       "paragraph": 6,
       "summary": "announces a record another responder sent with a TTL below half of its own",
       "level": "MUST",
-      "applicability": "gap",
-      "finding": "F-13",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.traffic.test.ts :: announces a record another responder sent with a TTL below half of its own"

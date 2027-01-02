@@ -772,6 +772,14 @@ export class Responder extends StateMachine {
     // own record set; that is not a conflict with another device.
     if (packet.isLocal()) return
 
+    // Another responder holds the same record with less than half our TTL:
+    // queriers would drop it early, so announce ours again (RFC 6762, 6.6)
+    const shortLived = [...incoming.toArray()].some(
+      (record) => record.ttl < (records.get(record)?.ttl ?? 0) / 2
+    )
+
+    if (shortLived) this._sendAnnouncement()
+
     const conflicts = records.getConflicts(incoming)
 
     if (conflicts.length) {

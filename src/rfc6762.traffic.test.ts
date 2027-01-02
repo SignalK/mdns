@@ -76,18 +76,13 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       expect(sent).to.have.lengthOf(0)
     })
 
-    it.fails(
-      '[rfc6762-6.6-p6-r1] announces a record another responder sent with a TTL below half of its own',
-      async () => {
-        const sent = await s.ask(response([boatA(30)]), 2000)
+    it('[rfc6762-6.6-p6-r1] announces a record another responder sent with a TTL below half of its own', async () => {
+      const sent = await s.ask(response([boatA(30)]), 2000)
 
-        expect(
-          sent.some(({ packet }) =>
-            packet.answers.some((r) => r.rrtype === RType.A && r.ttl === 120)
-          )
-        ).to.equal(true)
-      }
-    )
+      expect(
+        sent.some(({ packet }) => packet.answers.some((r) => r.rrtype === RType.A && r.ttl === 120))
+      ).to.equal(true)
+    })
   })
 
   describe('6.7 legacy unicast responses', () => {
@@ -248,7 +243,8 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       sinon.stub(Math, 'random').returns(0.9)
       s.receive(query([q('_http._tcp.local.', RType.PTR)]))
       await vi.advanceTimersByTimeAsync(50)
-      s.receive(response([ptr(100)]), '192.168.0.60')
+      // above half of ours, so it is not announced again (section 6.6)
+      s.receive(response([ptr(3000)]), '192.168.0.60')
       await vi.advanceTimersByTimeAsync(1000)
 
       expect(
