@@ -212,6 +212,7 @@ function ServiceResolverStub(props?: Partial<ServiceResolver>) {
     stop: sinon.stub(),
     service: sinon.stub(),
     isResolved: sinon.stub(),
+    _resolveWithoutTXT: sinon.stub(),
     emit: sinon.stub(),
     on: sinon.stub(),
     once: sinon.stub(),

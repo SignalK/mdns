@@ -330,6 +330,51 @@ describe('ServiceResolver', () => {
     })
   })
 
+  describe('an assumed empty TXT record', () => {
+    const resolved = () => {
+      const { resolver } = harness()
+      resolver.target = target
+      resolver.port = 1
+      resolver.addresses = ['1.1.1.1']
+      const ask = sinon.spy(resolver, '_sendQueries')
+      const cancel = sinon.spy(resolver, '_cancelQueries')
+      return { resolver, ask, cancel }
+    }
+
+    it('should keep asking for the record, and report it when it comes', () => {
+      const { resolver, ask, cancel } = resolved()
+      const updated = sinon.spy()
+      resolver.on('updated', updated)
+
+      expect(resolver._resolveWithoutTXT()).to.equal(true)
+      expect(ask).to.have.been.calledOnceWith([{ name: fullname, qtype: RType.TXT }])
+      cancel.resetHistory()
+
+      resolver.handle('incomingRecords', [new TXTRecord({ name: fullname, txt: { a: 'b' } })])
+
+      expect(cancel).to.have.been.called
+      expect(updated).to.have.been.calledOnce
+      expect(resolver.txt).to.deep.equal({ a: 'b' })
+      resolver.stop()
+    })
+
+    it('should not ask once a listener has stopped the resolver', () => {
+      const { resolver, ask, cancel } = resolved()
+      resolver.once('resolved', () => resolver.stop())
+
+      resolver._resolveWithoutTXT()
+
+      expect(cancel).to.have.been.calledAfter(ask)
+    })
+
+    it('should not stand in for any other missing record', () => {
+      const { resolver } = resolved()
+      resolver.addresses = []
+
+      expect(resolver._resolveWithoutTXT()).to.equal(false)
+    })
+  })
+
   describe('#_processRecords()', () => {
     it('should keep the addresses when only the ASCII case of the target changes', () => {
       const { resolver } = harness()

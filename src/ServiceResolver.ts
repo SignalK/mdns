@@ -92,8 +92,9 @@ export class ServiceResolver extends StateMachine {
   states = {
     unresolved: {
       enter: () => {
-        // Give resolver 10s to query and resolve. If it can't find
-        // all the records it needs in 10s then something is probably wrong
+        // Give resolver 10s to query and resolve. If only the TXT record is
+        // missing then, it is taken to be empty; without any of the others
+        // something is probably wrong and the resolver stops
 
         this._timers.set('timeout', () => this._onResolveTimeout(), 10 * 1000)
 
@@ -125,12 +126,21 @@ export class ServiceResolver extends StateMachine {
         const changed = this._reported !== undefined && this._reported !== this._snapshot()
         this._reported = this._snapshot()
 
+        // the TXT answer may only have been lost, so keep asking for it. Before
+        // 'resolved' is emitted, as a listener may stop the resolver right there
+        if (this._txtAssumed) {
+          this._sendQueries([{ name: this.fullname, qtype: RType.TXT }])
+        }
+
         this.emit('resolved')
         if (changed) this.emit('updated')
       },
 
       incomingRecords: (records: ResourceRecord[]) => {
+        const wasAssumed = this._txtAssumed
         const wasUpdated = this._processRecords(records)
+
+        if (wasAssumed && !this._txtAssumed) this._cancelQueries()
 
         if (!this.isResolved()) this.transition('unresolved')
         else if (wasUpdated) {
@@ -439,7 +449,23 @@ export class ServiceResolver extends StateMachine {
     this.transition(this.isResolved() ? 'resolved' : 'stopped')
   }
 
+  /**
+   * Resolves right away if the TXT record is all that is missing, for a caller
+   * that cannot wait for the timeout. Returns whether it did.
+   */
+  _resolveWithoutTXT() {
+    if (this.txtRaw || !this.target || !this.port || !this.addresses.length) return false
+
+    this._assumeEmptyTXT()
+    this.transition('resolved')
+    return true
+  }
+
+  /** Whether the empty TXT stands in for a record that has not been seen. */
+  private _txtAssumed = false
+
   _assumeEmptyTXT() {
+    this._txtAssumed = true
     this.txt = {}
     this.txtRaw = {}
     this._changed = true
@@ -481,6 +507,8 @@ export class ServiceResolver extends StateMachine {
   }
 
   _processTXT(record: TXTRecord) {
+    this._txtAssumed = false
+
     if (!misc.equals(this.txtRaw, record.txtRaw)) {
       this.txtRaw = record.txtRaw
       this.txt = record.txt
@@ -509,7 +537,9 @@ export class ServiceResolver extends StateMachine {
     if (!this.target) questions.push({ name: this.fullname, qtype: RType.SRV })
 
     // get missing TXT
-    if (!this.txtRaw) questions.push({ name: this.fullname, qtype: RType.TXT })
+    if (!this.txtRaw || this._txtAssumed) {
+      questions.push({ name: this.fullname, qtype: RType.TXT })
+    }
 
     // get missing A/AAAA
     if (this.target && !this.addresses.length) {
