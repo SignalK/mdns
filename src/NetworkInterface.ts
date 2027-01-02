@@ -15,6 +15,8 @@ import { ResourceRecord } from './ResourceRecord.js'
 import { RecordCollection } from './RecordCollection.js'
 
 const MDNS_PORT = 5353
+/** Record types that are not data of a name: OPT, TKEY and TSIG. */
+const PSEUDO_RRTYPES = new Set([41, 249, 250])
 const MDNS_ADDRESS = { IPv4: '224.0.0.251', IPv6: 'FF02::FB' }
 
 // Send failures that only mean the network is down or not reachable right now
@@ -755,6 +757,10 @@ export class NetworkInterface extends EventEmitter {
     const network = fromThisHost ? undefined : this._networkOf(packet.origin.address)
 
     incomingRecords.forEach((record) => {
+      // OPT and the like describe the message itself; their class and TTL
+      // fields mean something else (RFC 6762, section 10.2)
+      if (PSEUDO_RRTYPES.has(record.rrtype)) return
+
       if (record.isUnique) this.cache.flushRelated(record)
       this.cache.add(record, fromThisHost, network)
     })

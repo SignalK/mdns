@@ -117,7 +117,7 @@ describe('RFC 6762 5.2 and 10 cache maintenance', () => {
     net.restore()
   })
 
-  it.fails('[rfc6762-10.2-p15-r1] does not cache a pseudo record such as OPT', () => {
+  it('[rfc6762-10.2-p15-r1] does not cache a pseudo record such as OPT', () => {
     const net = wire()
     const opt = new UnknownResourceRecord({ name: 'x.local.', rrtype: 41, rdata: Buffer.alloc(0) })
     net.receive(response([new ARecord({ name: 'x.local.', address: '192.168.0.50' })], [opt]))

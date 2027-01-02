@@ -703,6 +703,26 @@ describe('NetworkInterface', function () {
   })
 
   describe('#_addToCache()', function () {
+    const pseudo = { OPT: 41, TKEY: 249, TSIG: 250 }
+
+    Object.entries(pseudo).forEach(([type, rrtype]) => {
+      it(`should not cache a ${type} pseudo record (RFC 6762 section 10.2)`, () => {
+        const networkInterface = new NetworkInterface()
+        const record = new TXTRecord({ name: '.' })
+        record.rrtype = rrtype as any
+
+        const packet = new Packet()
+        packet.setAdditionals([record])
+        sinon.spy(networkInterface.cache, 'add')
+        sinon.spy(networkInterface.cache, 'flushRelated')
+
+        networkInterface._addToCache(packet)
+
+        expect(networkInterface.cache.add).to.not.have.been.called
+        expect(networkInterface.cache.flushRelated).to.not.have.been.called
+      })
+    })
+
     it('should add records to cache & flush unique records', () => {
       const networkInterface = new NetworkInterface()
 
