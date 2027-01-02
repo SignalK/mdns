@@ -1888,6 +1888,18 @@
       ]
     },
     {
+      "id": "rfc6762-10.1-p3-r2",
+      "section": "10.1",
+      "paragraph": 3,
+      "summary": "sends its record again within a second of a goodbye for it, even if just sent",
+      "level": "informational",
+      "applicability": "implemented",
+      "reviewed": true,
+      "tests": [
+        "rfc6762.traffic.test.ts :: sends its record again within a second of a goodbye for it, even if just sent"
+      ]
+    },
+    {
       "id": "rfc6762-10-p2-r1",
       "section": "10",
       "paragraph": 2,
