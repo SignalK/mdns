@@ -24,6 +24,8 @@ import { Platform } from './Platform.js'
 import { debug } from './log.js'
 import { networkWatcher } from './NetworkWatcher.js'
 
+const INTERFACE_RETRY_MS = 60_000
+
 const STATE = { STOPPED: 'stopped', STARTED: 'started' } as const
 
 const DEFAULT_ROUTE_TIMEOUT_MS = 500
@@ -264,6 +266,8 @@ export class Advertisement extends EventEmitter {
   private _active = false
   private _networkChangeHandler?: () => void
   private _children: Advertisement[] = []
+  /** Interfaces that failed after being active, with the timer of their next try. */
+  private _retries = new Map<string, NodeJS.Timeout | undefined>()
 
   /**
    * Starts advertisement
@@ -442,6 +446,7 @@ export class Advertisement extends EventEmitter {
     this._active = false
     this._children = []
     networkWatcher.subscribe(this._interfacesHandler)
+    sleep.on('wake', this._wakeHandler)
 
     const finished = misc.after_n(() => {
       const failed = names.length > 0 && failures.length === names.length
@@ -468,6 +473,9 @@ export class Advertisement extends EventEmitter {
     const running = this._children.map((child) => child._interface.id)
 
     this._children = this._children.filter((child) => !gone.includes(child))
+    this._retries.forEach((_timer, name) => {
+      if (!names.includes(name)) this._dropRetry(name)
+    })
     // its interface is gone, so goodbyes could not go out on it anyway
     gone.forEach((child) => child.stop(true))
 
@@ -480,9 +488,16 @@ export class Advertisement extends EventEmitter {
   ) {
     const child = this.createChild(name)
     const current = () => this._children.includes(child)
+    let wasActive = false
+
+    // a try that is due is made now; one that fails again is repeated
+    clearTimeout(this._retries.get(name))
 
     child.on('active', () => {
-      if (!current() || this._active) return
+      if (!current()) return
+      wasActive = true
+      this._dropRetry(name)
+      if (this._active) return
       this._active = true
       this.emit('active')
     })
@@ -508,9 +523,19 @@ export class Advertisement extends EventEmitter {
       if (!this._children.length) {
         this._state = STATE.STOPPED
         this._fannedOut = false
-        networkWatcher.unsubscribe(this._interfacesHandler)
+        this._stopFollowing()
         this.emit('stopped')
         this.emit('error', err)
+        return
+      }
+
+      // an interface that worked before may work again, and nobody else would
+      // ask it to: the others keep the advertisement from failing
+      if (wasActive || this._retries.has(name)) {
+        this._retries.set(
+          name,
+          setTimeout(() => this._retry(name), INTERFACE_RETRY_MS)
+        )
       }
     })
 
@@ -518,11 +543,30 @@ export class Advertisement extends EventEmitter {
     child.start(onStarted)
   }
 
+  private _retry(name: string) {
+    const running = this._children.some((child) => child._interface.id === name)
+    if (!running && this.interfaceNames().includes(name)) this._addChild(name)
+  }
+
+  private _dropRetry(name: string) {
+    clearTimeout(this._retries.get(name))
+    this._retries.delete(name)
+  }
+
+  // the network may well work again after a sleep, so don't wait for the timer
+  private _wakeHandler = () => [...this._retries.keys()].forEach((name) => this._retry(name))
+
+  private _stopFollowing() {
+    networkWatcher.unsubscribe(this._interfacesHandler)
+    sleep.off('wake', this._wakeHandler)
+    this._retries.forEach((_timer, name) => this._dropRetry(name))
+  }
+
   private _stopChildren(forceImmediate: boolean, callback?: () => void) {
     const children = this._children
     this._children = []
     this._fannedOut = false
-    networkWatcher.unsubscribe(this._interfacesHandler)
+    this._stopFollowing()
 
     const done = misc.after_n(() => {
       callback?.()
