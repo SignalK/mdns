@@ -237,6 +237,20 @@ describe('Browser', function () {
   })
 
   describe('#_addServiceType()', function () {
+    it('should take another ASCII spelling of a type for the same type', () => {
+      const { browser } = harness('_http._tcp')
+      const serviceUp = sinon.spy()
+      browser.on('serviceUp', serviceUp)
+      ;(browser as any)._state = 'started'
+      const ptr = (PTRDName: string) =>
+        new PTRRecord({ name: '_services._dns-sd._udp.local.', PTRDName })
+
+      ;(browser as any)._addServiceType(ptr('_HTTP._tcp.local.'))
+      ;(browser as any)._addServiceType(ptr('_http._tcp.local.'))
+
+      expect(serviceUp).to.have.been.calledOnce
+    })
+
     const PTR = new PTRRecord({
       name: '_services._dns-sd._udp.local.',
       PTRDName: '_http._tcp.local.'
@@ -334,6 +348,18 @@ describe('Browser', function () {
   })
 
   describe('#_addService()', function () {
+    it('should take another ASCII spelling of a name for the same service', () => {
+      const { browser } = harness('_http._tcp')
+      const create = sinon.spy(browser as any, 'createServiceResolver')
+      ;(browser as any)._state = 'started'
+      const ptr = (PTRDName: string) => new PTRRecord({ name: '_http._tcp.local.', PTRDName })
+
+      ;(browser as any)._addService(ptr('Boat._http._tcp.local.'), [])
+      ;(browser as any)._addService(ptr('boat._http._tcp.local.'), [])
+
+      expect(create).to.have.been.calledOnceWith('Boat._http._tcp.local.')
+    })
+
     const PTR = new PTRRecord({
       name: '_http._tcp.local.',
       PTRDName: 'Instance._http._tcp.local'

@@ -1,3 +1,4 @@
+import { foldCase } from './foldCase.js'
 import * as misc from './misc.js'
 
 import { EventEmitter } from 'node:events'
@@ -349,7 +350,7 @@ export class ServiceResolver extends StateMachine {
       ) as SRVRecord[]
 
       if (!left || !left.length) this.transition('stopped')
-      else if (!left.some((srv) => srv.port === this.port && srv.target === this.target)) {
+      else if (!left.some((srv) => srv.port === this.port && this._isTarget(srv.target))) {
         // The SRV in use is gone: take the freshest one left (most TTL left),
         // with the addresses of its target that are already cached, so a new
         // target resolves at once.
@@ -440,11 +441,16 @@ export class ServiceResolver extends StateMachine {
     }
 
     // if the target changes the addresses are no longer valid
-    if (this.target !== record.target) {
+    if (!this._isTarget(record.target)) {
       this.target = record.target
       this.addresses = []
       this._changed = true
     }
+  }
+
+  /** Whether the name is the current target, which another spelling still is. */
+  private _isTarget(name: string) {
+    return this.target !== null && foldCase(this.target) === foldCase(name)
   }
 
   _processTXT(record: TXTRecord) {
