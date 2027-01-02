@@ -682,23 +682,30 @@ export class Responder extends StateMachine {
 
     this._timers.set(
       `truncated ${key}`,
-      () => this._answerTruncated(key),
+      // cut short by the limit, it has not waited as long as the RFC says
+      () => this._answerTruncated(key, delay <= left),
       Math.max(0, Math.min(delay, left))
     )
   }
 
   /** Answers a truncated query with all the questions and known answers it brought. */
-  private _answerTruncated(key: string) {
+  private _answerTruncated(key: string, waited = false) {
     const query = this._truncated.get(key)
     this._truncated.delete(key)
     this._timers.clear(`truncated ${key}`)
 
     if (query && this.state === 'responding') {
-      this._answer(query.packet, query.knownAnswers, query.questions)
+      this._answer(query.packet, query.knownAnswers, query.questions, waited)
     }
   }
 
-  private _answer(packet: Packet, answers: ResourceRecord[], questions = packet.questions) {
+  /** `waited` says that the wait for the rest of a truncated query is over. */
+  private _answer(
+    packet: Packet,
+    answers: ResourceRecord[],
+    questions = packet.questions,
+    waited = false
+  ) {
     const intf = this._interface
     const name = this._fullname
     const records = this._records
@@ -749,16 +756,16 @@ export class Responder extends StateMachine {
       // [debug]: Suppressing known answers (${this._id}): ${suppressed}
     }
 
-    // another host may answer the other questions (RFC 6762, section 6.3); a
-    // truncated query has waited longer than that already
-    const wait = questions.length > 1 && !packet.header.TC
+    // another host may answer the other questions (RFC 6762, section 6.3); the
+    // wait for the rest of a truncated query was longer than that already
+    const wait = questions.length > 1 && !waited
 
     if (multicast.length) {
       // [debug]: Answering question with a multicast response. (${this._id});
 
       const response = this.createMulticastResponse().add(multicast)
       // the wait for the rest of a truncated query replaces the usual delay
-      if (packet.header.TC) response.undelayed()
+      if (waited) response.undelayed()
       if (wait) response.delayed(packet)
       response.start()
     }
@@ -767,7 +774,7 @@ export class Responder extends StateMachine {
       // [debug]: Answering question with a unicast response. (${this._id});
 
       const response = this.createUnicastResponse().respondTo(packet).add(unicast)
-      if (packet.header.TC) response.undelayed()
+      if (waited) response.undelayed()
       if (wait) response.delayed(packet)
       response.start()
     }
