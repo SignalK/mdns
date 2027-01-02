@@ -1,7 +1,8 @@
 import { escapeLabel, splitLabels, unescapeLabel } from './misc.js'
 
-// RFC 1035 3.1: a name, as length octets and labels with the root, is at most 255 octets
-const MAX_NAME_OCTETS = 255
+// mDNS allows names of 255 octets, as length octets and labels, plus the
+// terminating zero (RFC 6762, appendix C); unicast DNS counts the zero too
+const MAX_NAME_OCTETS = 256
 
 /**
  * Wraps a buffer for easier reading / writing without keeping track of offsets.
@@ -215,7 +216,7 @@ export class BufferWrapper {
 
       if (len < 0x40) {
         size += len + 1
-        if (size > MAX_NAME_OCTETS) throw new Error('Name is longer than 255 octets')
+        if (size > MAX_NAME_OCTETS) throw new Error('Name is longer than 255 octets plus the root')
         labels.push(escapeLabel(this.readString(len)))
         continue
       }

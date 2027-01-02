@@ -380,7 +380,7 @@ describe('RFC 6762 18 message format', () => {
 
     const dotted = (...sizes: number[]) => sizes.map((n) => 'a'.repeat(n)).join('.') + '.'
 
-    it('[rfc6762-AppC-p4-r1] [rfc6762-AppC-p5-r1] reads names of 255 octets and refuses names that are longer', () => {
+    it('[rfc6762-AppC-p4-r1] [rfc6762-AppC-p5-r1] reads names of 255 octets and refuses names over 255 plus the root', () => {
       const name = dotted(63, 63, 63, 61)
       expect(nameOnWire(name).length - 4).to.equal(255)
       expect(new BufferWrapper(nameOnWire(name)).readFQDN()).to.equal(name)
@@ -388,16 +388,12 @@ describe('RFC 6762 18 message format', () => {
       expect(() => new BufferWrapper(nameOnWire(dotted(63, 63, 63, 63))).readFQDN()).to.throw()
     })
 
-    // The name below is 255 bytes plus the terminating zero: the library stops one byte short.
-    it.fails(
-      '[rfc6762-AppC-p23-r1] [rfc6762-AppC-p20-r1] supports names of 255 bytes plus the terminating zero',
-      () => {
-        const name = dotted(63, 63, 63, 62)
-        expect(nameOnWire(name).length - 4).to.equal(256)
+    it('[rfc6762-AppC-p23-r1] [rfc6762-AppC-p20-r1] supports names of 255 bytes plus the terminating zero', () => {
+      const name = dotted(63, 63, 63, 62)
+      expect(nameOnWire(name).length - 4).to.equal(256)
 
-        expect(new BufferWrapper(nameOnWire(name)).readFQDN()).to.equal(name)
-      }
-    )
+      expect(new BufferWrapper(nameOnWire(name)).readFQDN()).to.equal(name)
+    })
 
     it.fails(
       '[rfc6762-16-p2-r2] writes a name as precomposed UTF-8 (NFC) even when it was given decomposed',

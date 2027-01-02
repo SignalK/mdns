@@ -18,8 +18,7 @@
     "new-2": "The answer to a truncated query can take longer than 500 ms.",
     "new-3": "After a rename the new host name is not probed.",
     "new-4": "Record updates are not limited to ten a minute.",
-    "new-5": "There is no way for a client to report a stale record (reconfirm).",
-    "new-6": "Names of 255 octets plus the terminating zero are refused."
+    "new-5": "There is no way for a client to report a stale record (reconfirm)."
   },
   "entries": [
     {
@@ -3087,25 +3086,25 @@
       "id": "rfc6762-AppC-p4-r1",
       "section": "AppC",
       "paragraph": 4,
-      "summary": "reads names of 255 octets and refuses names that are longer",
+      "summary": "reads names of 255 octets and refuses names over 255 plus the root",
       "level": "informational",
       "applicability": "implemented",
       "reviewed": true,
       "tests": [
-        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names that are longer"
+        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names over 255 plus the root"
       ]
     },
     {
       "id": "rfc6762-AppC-p5-r1",
       "section": "AppC",
       "paragraph": 5,
-      "summary": "should refuse a name longer than 255 octets",
+      "summary": "should allow 255 octets plus the root (RFC 6762 appendix C)",
       "level": "informational",
       "applicability": "implemented",
       "reviewed": true,
       "tests": [
-        "BufferWrapper.test.ts :: should refuse a name longer than 255 octets",
-        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names that are longer"
+        "BufferWrapper.test.ts :: should allow 255 octets plus the root (RFC 6762 appendix C)",
+        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names over 255 plus the root"
       ]
     },
     {
@@ -3114,8 +3113,7 @@
       "paragraph": 20,
       "summary": "supports names of 255 bytes plus the terminating zero",
       "level": "informational",
-      "applicability": "gap",
-      "finding": "new-6",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": ["rfc6762.format.test.ts :: supports names of 255 bytes plus the terminating zero"]
     },
@@ -3125,8 +3123,7 @@
       "paragraph": 23,
       "summary": "supports names of 255 bytes plus the terminating zero",
       "level": "MUST",
-      "applicability": "gap",
-      "finding": "new-6",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": ["rfc6762.format.test.ts :: supports names of 255 bytes plus the terminating zero"]
     },

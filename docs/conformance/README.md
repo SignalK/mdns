@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 85.9 %** (170 of 198 requirements covered by a passing test)
+**Progress: 86.9 %** (172 of 198 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -112,13 +112,13 @@ its paragraph unless the matrix says otherwise.
 | 24.2 | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppA | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppB | 0 | 0 | 0 | 0 | 1 | 0 |
-| AppC | 4 | 2 | 2 | 0 | 1 | 0 |
+| AppC | 4 | 4 | 0 | 0 | 1 | 0 |
 | AppD | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppE | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 170 | 23 | 5 | 74 | 2 |
+| **Total** | 200 | 172 | 21 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -152,8 +152,6 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
 | rfc6762-16-p6-r2 | informational | matches the case of ASCII letters only, so Möwe and MÖWE are different names | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
 | rfc6762-18.14-p10-r1 | MUST NOT | does not compress the target of an SRV record in a legacy unicast reply | F-24: Legacy unicast replies compress the target of SRV records. |
-| rfc6762-AppC-p20-r1 | informational | supports names of 255 bytes plus the terminating zero | new-6: Names of 255 octets plus the terminating zero are refused. |
-| rfc6762-AppC-p23-r1 | MUST | supports names of 255 bytes plus the terminating zero | new-6: Names of 255 octets plus the terminating zero are refused. |
 
 ### Applicable but not covered by a test
 
