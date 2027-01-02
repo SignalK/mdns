@@ -385,9 +385,7 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
       expect(s.probes('boat-2.local.').length).to.be.greaterThan(0)
     })
 
-    // The records go out as additionals of the service, and the one second rule
-    // then holds back an announcement of their own.
-    it.fails('[rfc6762-9-p8-r1] announces the new host name after a rename', async () => {
+    it('[rfc6762-9-p8-r1] announces the new host name after a rename', async () => {
       sinon.stub(Math, 'random').returns(0.5)
       s = starting()
       await vi.advanceTimersByTimeAsync(10_000)
@@ -397,6 +395,11 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
       await vi.advanceTimersByTimeAsync(10_000)
 
       expect(s.announcements('boat-2.local.').length).to.be.greaterThan(0)
+      // the service follows, and only after the host name was announced
+      const srv = s.sent.findIndex(({ packet }) =>
+        packet.answers.some((r) => (r as SRVRecord).target === 'boat-2.local.')
+      )
+      expect(srv).to.be.greaterThan(s.sent.indexOf(s.announcements('boat-2.local.')[0]))
     })
 
     it('[rfc6762-9-p7-r1] renames a service instance as "Name (2)"', async () => {
