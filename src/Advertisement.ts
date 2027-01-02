@@ -713,11 +713,14 @@ export class Advertisement extends EventEmitter {
 
       responder.on('rename', this._onHostRename.bind(this))
       responder.on('probingComplete', () => this._onHostProbed())
+      let advertised = false
       responder.once('probingComplete', () => {
         //console.log(`Finished advertising hostname.`);
+        advertised = true
         resolve()
       })
-      responder.once('error', reject)
+      // once resolved, nothing listens to the promise any more
+      responder.once('error', (err) => (advertised ? this._onError(err) : reject(err)))
       responder.once('stopped', () => reject(new Cancelled()))
 
       responder.start()

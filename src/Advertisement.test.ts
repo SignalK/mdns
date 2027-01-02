@@ -589,6 +589,23 @@ describe('Advertisement', () => {
     })
   })
 
+  describe('host name responder errors after the start', () => {
+    it('should stop and emit an error when the host name cannot be re-established', async () => {
+      const { ad, responder } = harness('_http._tcp', 1234)
+      const onError = sinon.spy()
+      ad.on('error', onError)
+      sinon.stub(ad as any, '_makeAddressRecords').returns([])
+
+      const advertised = (ad as any)._advertiseHostname()
+      responder.emit('probingComplete')
+      await advertised
+      responder.emit('error', new Error('Could not probe within 1 min'))
+
+      expect(onError).to.have.been.calledOnce
+      expect(ad.state).to.equal('stopped')
+    })
+  })
+
   describe('#_advertiseService()', () => {
     it('should start a Responder w/ the right records & interfaces', () => {
       const { ad, responder } = harness('_http._tcp', 1234)
