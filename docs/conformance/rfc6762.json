@@ -8,7 +8,6 @@
     "F-21": "The records learned on an interface are not flushed when its network changes.",
     "F-22": "Unicast responses are accepted although no QU question asked for them.",
     "F-23": "Names are not normalised to precomposed UTF-8 (NFC).",
-    "new-2": "The answer to a truncated query can take longer than 500 ms.",
     "new-4": "Record updates are not limited to ten a minute.",
     "new-5": "There is no way for a client to report a stale record (reconfirm)."
   },
@@ -1007,8 +1006,7 @@
       "paragraph": 11,
       "summary": "has answered a truncated query by 500 ms",
       "level": "SHOULD",
-      "applicability": "gap",
-      "finding": "new-2",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": ["rfc6762.traffic.test.ts :: has answered a truncated query by 500 ms"]
     },
@@ -1215,8 +1213,7 @@
       "paragraph": 2,
       "summary": "has answered a truncated query by 500 ms",
       "level": "informational",
-      "applicability": "gap",
-      "finding": "new-2",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": ["rfc6762.traffic.test.ts :: has answered a truncated query by 500 ms"]
     },

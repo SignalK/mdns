@@ -235,17 +235,25 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       expect(s.sent).to.have.lengthOf(1)
     })
 
-    it.fails(
-      '[rfc6762-7.2-p2-r2] [rfc6762-6-p11-r2] has answered a truncated query by 500 ms',
-      async () => {
-        // 400-500 ms replace the 20-120 ms delay of a shared answer, but this adds them up
-        sinon.stub(Math, 'random').returns(0.999)
-        s.receive(truncated())
+    it('[rfc6762-7.2-p2-r2] [rfc6762-6-p11-r2] has answered a truncated query by 500 ms', async () => {
+      // 400-500 ms replace the 20-120 ms delay of a shared answer
+      sinon.stub(Math, 'random').returns(0.999)
+      s.receive(truncated())
 
-        await vi.advanceTimersByTimeAsync(501)
-        expect(s.sent).to.have.lengthOf(1)
-      }
-    )
+      await vi.advanceTimersByTimeAsync(501)
+      expect(s.sent).to.have.lengthOf(1)
+    })
+
+    it('answers a truncated QU question by 500 ms too', async () => {
+      // multicast once, so that QU is answered by unicast
+      await s.ask(query([q('_http._tcp.local.', RType.PTR)]), 2000)
+      s.sent.length = 0
+      sinon.stub(Math, 'random').returns(0.999)
+      s.receive(query([q('_http._tcp.local.', RType.PTR, { QU: true })], { truncated: true }))
+
+      await vi.advanceTimersByTimeAsync(501)
+      expect(s.sent.map(({ address }) => address)).to.eql([REMOTE])
+    })
 
     it('[rfc6762-7.2-p3-r1] drops the answers a following packet lists as known', async () => {
       s.receive(truncated())

@@ -757,6 +757,8 @@ export class Responder extends StateMachine {
       // [debug]: Answering question with a multicast response. (${this._id});
 
       const response = this.createMulticastResponse().add(multicast)
+      // the wait for the rest of a truncated query replaces the usual delay
+      if (packet.header.TC) response.undelayed()
       if (wait) response.delayed(packet)
       response.start()
     }
@@ -765,6 +767,7 @@ export class Responder extends StateMachine {
       // [debug]: Answering question with a unicast response. (${this._id});
 
       const response = this.createUnicastResponse().respondTo(packet).add(unicast)
+      if (packet.header.TC) response.undelayed()
       if (wait) response.delayed(packet)
       response.start()
     }

@@ -105,7 +105,7 @@ Each requirement of the two RFCs has an id and is tied to the tests that check i
 
 | RFC                                                   | Progress | Covered    | Known gaps | Untested | Deviations                                            |
 | ----------------------------------------------------- | -------- | ---------- | ---------- | -------- | ----------------------------------------------------- |
-| [6762](https://www.rfc-editor.org/rfc/rfc6762) mDNS   | 94.0 %   | 187 of 199 | 12         | 0        | [2](docs/conformance/README.md#deliberate-deviations) |
+| [6762](https://www.rfc-editor.org/rfc/rfc6762) mDNS   | 95.0 %   | 189 of 199 | 10         | 0        | [2](docs/conformance/README.md#deliberate-deviations) |
 | [6763](https://www.rfc-editor.org/rfc/rfc6763) DNS-SD | 94.7 %   | 36 of 38   | 2          | 0        | 0                                                     |
 
 <!-- conformance:end -->

@@ -114,6 +114,12 @@ export class MulticastResponse extends EventEmitter {
     return this
   }
 
+  /** For an answer that has already waited long enough. Call after add(). */
+  undelayed() {
+    this._delay = 0
+    return this
+  }
+
   repeat(num: number) {
     this._repeats = num
     return this
@@ -395,6 +401,12 @@ export class UnicastResponse extends EventEmitter {
 
   defensive(bool: boolean) {
     this._isDefensive = !!bool
+    return this
+  }
+
+  /** For an answer that has already waited long enough. Call after add(). */
+  undelayed() {
+    this._delay = 0
     return this
   }
 
