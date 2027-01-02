@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 89.4 %** (178 of 199 requirements covered by a passing test)
+**Progress: 92.0 %** (183 of 199 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -44,13 +44,13 @@ its paragraph unless the matrix says otherwise.
 | 2 | 1 | 1 | 0 | 0 | 1 | 0 |
 | 3 | 3 | 3 | 0 | 0 | 2 | 0 |
 | 4 | 2 | 2 | 0 | 0 | 1 | 0 |
-| 5 | 1 | 0 | 0 | 1 | 1 | 0 |
+| 5 | 1 | 1 | 0 | 0 | 1 | 0 |
 | 5.1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | 5.2 | 13 | 13 | 0 | 0 | 1 | 0 |
 | 5.3 | 1 | 1 | 0 | 0 | 1 | 0 |
 | 5.4 | 6 | 5 | 0 | 0 | 1 | 1 |
 | 5.5 | 0 | 0 | 0 | 0 | 2 | 0 |
-| 6 | 19 | 16 | 2 | 1 | 1 | 0 |
+| 6 | 19 | 17 | 2 | 0 | 1 | 0 |
 | 6.1 | 12 | 12 | 0 | 0 | 2 | 0 |
 | 6.2 | 4 | 4 | 0 | 0 | 1 | 0 |
 | 6.3 | 2 | 1 | 1 | 0 | 0 | 0 |
@@ -64,7 +64,7 @@ its paragraph unless the matrix says otherwise.
 | 7.3 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 7.4 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 8 | 1 | 1 | 0 | 0 | 1 | 0 |
-| 8.1 | 11 | 7 | 2 | 1 | 2 | 1 |
+| 8.1 | 11 | 8 | 2 | 0 | 2 | 1 |
 | 8.2 | 8 | 8 | 0 | 0 | 1 | 0 |
 | 8.2.1 | 3 | 3 | 0 | 0 | 1 | 0 |
 | 8.3 | 6 | 6 | 0 | 0 | 1 | 0 |
@@ -72,7 +72,7 @@ its paragraph unless the matrix says otherwise.
 | 9 | 6 | 6 | 0 | 0 | 1 | 0 |
 | 10 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 10.1 | 3 | 3 | 0 | 0 | 1 | 0 |
-| 10.2 | 11 | 10 | 0 | 1 | 1 | 0 |
+| 10.2 | 11 | 11 | 0 | 0 | 1 | 0 |
 | 10.3 | 1 | 0 | 1 | 0 | 1 | 0 |
 | 10.4 | 2 | 0 | 2 | 0 | 1 | 0 |
 | 10.5 | 1 | 1 | 0 | 0 | 1 | 0 |
@@ -86,7 +86,7 @@ its paragraph unless the matrix says otherwise.
 | 15.3 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 15.4 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 16 | 5 | 4 | 1 | 0 | 1 | 0 |
-| 17 | 3 | 2 | 0 | 1 | 1 | 0 |
+| 17 | 3 | 3 | 0 | 0 | 1 | 0 |
 | 18 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 18.1 | 6 | 6 | 0 | 0 | 0 | 0 |
 | 18.2 | 1 | 1 | 0 | 0 | 0 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 201 | 178 | 16 | 5 | 74 | 2 |
+| **Total** | 201 | 183 | 16 | 0 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -147,16 +147,6 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-11-p4-r1 | informational | takes a response sent to the multicast group as coming from the local link, whatever its source address | F-07: A named interface drops multicast packets whose source address is outside its own subnets. |
 | rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are not normalised to precomposed UTF-8 (NFC). |
 | rfc6762-18.14-p10-r1 | MUST NOT | does not compress the target of an SRV record in a legacy unicast reply | F-24: Legacy unicast replies compress the target of SRV records. |
-
-### Applicable but not covered by a test
-
-| Id | Level | Summary | Reviewed |
-|---|---|---|---|
-| rfc6762-5-p2-r1 | MUST | Rule of this paragraph (begins "Except in the rare case of a ...") | no |
-| rfc6762-6-p5-r1 | SHOULD | Rule of this paragraph (begins "A Multicast DNS responder on Ethernet [IEEE.802.3] ...") | no |
-| rfc6762-8.1-p6-r1 | SHOULD | Rule of this paragraph (begins "In order to allow services to announce ...") | no |
-| rfc6762-10.2-p1-r1 | MUST | Rule of this paragraph (begins "Whenever a host has a resource record ...") | no |
-| rfc6762-17-p6-r1 | MUST NOT | Rule of this paragraph (begins "Even when fragmentation is used, a Multicast ...") | no |
 
 ## RFC 6763 (DNS-Based Service Discovery)
 

@@ -6,6 +6,7 @@ import { wire, advertise, response, query, q, LOCAL } from './rfc.harness.js'
 import { ARecord, NSECRecord, SRVRecord } from './ResourceRecord.js'
 import { RType } from './constants.js'
 import { Packet } from './Packet.js'
+import { sleep } from './sleep.js'
 
 vi.useFakeTimers()
 
@@ -524,5 +525,54 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
     const records = s.announcements()[0].packet.answers
     const ttl = (type: number) => records.find((r) => r.rrtype === type)!.ttl
     expect(ttl(RType.NSEC)).to.equal(ttl(RType.A))
+  })
+
+  describe('5, 8.1 and 10.2 verifying before answering', () => {
+    const answers = () => s.sent.filter(({ packet }) => packet.isAnswer())
+
+    it('[rfc6762-5-p2-r1] queries for its unique names and answers nothing until it has verified them', async () => {
+      s = starting()
+      await vi.advanceTimersByTimeAsync(300)
+      expect(s.probes().length, 'probing').to.be.greaterThan(0)
+
+      s.receive(query([q('boat.local.', RType.A)]))
+      s.receive(query([q('_http._tcp.local.', RType.PTR)]))
+      await vi.advanceTimersByTimeAsync(150)
+
+      expect(answers()).to.have.lengthOf(0)
+    })
+
+    it('[rfc6762-8.1-p6-r1] defends a name against a probe at once, without a random delay', async () => {
+      sinon.stub(Math, 'random').returns(0.999)
+      s = starting()
+      await vi.advanceTimersByTimeAsync(10_000)
+      s.sent.length = 0
+
+      s.receive(
+        query([q('boat.local.', RType.ANY)], { authorities: [aRecord('192.168.0.77')] }),
+        '192.168.0.77'
+      )
+      await vi.advanceTimersByTimeAsync(1)
+
+      expect(
+        answers()
+          .flatMap(({ packet }) => packet.answers)
+          .map((r) => r.name)
+      ).to.include('boat.local.')
+    })
+
+    it('[rfc6762-10.2-p1-r1] probes its unique records again after waking from sleep, before announcing them', async () => {
+      s = starting()
+      await vi.advanceTimersByTimeAsync(10_000)
+      s.sent.length = 0
+
+      sleep.emit('wake')
+      await vi.advanceTimersByTimeAsync(10_000)
+
+      const probe = s.sent.indexOf(s.probes()[0]!)
+      const announcement = s.sent.indexOf(s.announcements()[0]!)
+      expect(probe).to.be.at.least(0)
+      expect(announcement).to.be.greaterThan(probe)
+    })
   })
 })
