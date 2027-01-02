@@ -637,6 +637,8 @@ export class Responder extends StateMachine {
       pending.questions.push(...packet.questions)
       pending.knownAnswers.push(...packet.answers)
       pending.open = !!packet.header.TC
+      // still more to come, so wait for it (RFC 6762, section 7.2)
+      if (pending.open) this._waitForRest(key)
       return
     }
 
@@ -651,10 +653,7 @@ export class Responder extends StateMachine {
         open: true
       })
 
-      const delay =
-        TRUNCATED_WAIT_MIN_MS + Math.random() * (TRUNCATED_WAIT_MAX_MS - TRUNCATED_WAIT_MIN_MS)
-
-      this._timers.set(`truncated ${key}`, () => this._answerTruncated(key), delay)
+      this._waitForRest(key)
       return
     }
 
@@ -665,6 +664,13 @@ export class Responder extends StateMachine {
     string,
     { packet: Packet; questions: QueryRecord[]; knownAnswers: ResourceRecord[]; open: boolean }
   >()
+
+  private _waitForRest(key: string) {
+    const delay =
+      TRUNCATED_WAIT_MIN_MS + Math.random() * (TRUNCATED_WAIT_MAX_MS - TRUNCATED_WAIT_MIN_MS)
+
+    this._timers.set(`truncated ${key}`, () => this._answerTruncated(key), delay)
+  }
 
   /** Answers a truncated query with all the questions and known answers it brought. */
   private _answerTruncated(key: string) {
