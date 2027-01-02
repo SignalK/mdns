@@ -219,6 +219,25 @@ describe('Probe', function () {
       })
     )
 
+    it('should NOT complete early on a goodbye for the records', function () {
+      const probe = new Probe(intf, offswitch)
+      probe.add([A, B])
+      probe.bridgeable([A, B])
+
+      const goodbye = [A, B].map((record) => {
+        const copy = record.clone()
+        copy.ttl = 0
+        return copy
+      })
+      const incomingPacket = new Packet()
+      incomingPacket.setAnswers(goodbye)
+
+      sinon.stub(probe, 'emit')
+      probe._onAnswer(incomingPacket)
+
+      expect(probe.emit).to.not.have.been.called
+    })
+
     it('should NOT complete early when the records only come as additionals', function () {
       const probe = new Probe(intf, offswitch)
       probe.add([A, B])

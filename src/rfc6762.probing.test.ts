@@ -368,11 +368,8 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
       ).to.equal(false)
     })
 
-    // Found while writing these tests: after the rename the service responder
-    // announces its SRV record with the new host records as additionals. The
-    // announcement comes back over the loopback, and the probe of the host
-    // responder takes it for another host that already probed the same records
-    // (Probe._onAnswer asks "has every record" before "is it from this host").
+    // The probe must not take our own announcement of the service, which comes
+    // back over the loopback, for another host having verified the records.
     it('[rfc6762-9-p8-r1] probes the new name after a rename', async () => {
       sinon.stub(Math, 'random').returns(0.5)
       s = starting()
@@ -400,6 +397,34 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
         packet.answers.some((r) => (r as SRVRecord).target === 'boat-2.local.')
       )
       expect(srv).to.be.greaterThan(s.sent.indexOf(s.announcements('boat-2.local.')[0]))
+    })
+
+    it('keeps the service silent while the new host name is probed', async () => {
+      sinon.stub(Math, 'random').returns(0.5)
+      s = starting()
+      await vi.advanceTimersByTimeAsync(10_000)
+
+      defend(s)
+      s.receive(response([aRecord('192.168.0.77')]))
+      s.sent.length = 0
+      await vi.advanceTimersByTimeAsync(300) // probing boat-2.local.
+      expect(s.renamed).to.include('boat-2.local.')
+      s.receive(query([q('_http._tcp.local.', RType.PTR)]))
+      s.ad.updateTXT({ a: 'later' })
+      await vi.advanceTimersByTimeAsync(150)
+
+      expect(s.sent.filter(({ packet }) => packet.isAnswer())).to.have.lengthOf(0)
+
+      await vi.advanceTimersByTimeAsync(10_000)
+      const records = s.sent
+        .filter(({ packet }) => packet.isAnswer())
+        .flatMap(({ packet }) => packet.answers)
+      const srv = records.filter((r) => r.rrtype === RType.SRV) as SRVRecord[]
+      const txt = records.filter((r) => r.rrtype === RType.TXT) as any[]
+
+      expect(srv.length).to.be.greaterThan(0)
+      expect(srv.map((r) => r.target)).to.not.include('boat.local.')
+      expect(txt.at(-1).txt.a).to.equal('later')
     })
 
     it('[rfc6762-9-p7-r1] renames a service instance as "Name (2)"', async () => {

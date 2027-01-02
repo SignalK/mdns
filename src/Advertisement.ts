@@ -293,6 +293,7 @@ export class Advertisement extends EventEmitter {
 
     //console.log(`[debug]: Starting advertisement "${this._id}"`);
     this._state = STATE.STARTED
+    this._serviceOnHold = false
 
     if (this.perInterface()) {
       this._startOn(callback)
@@ -409,6 +410,8 @@ export class Advertisement extends EventEmitter {
 
     if (this._serviceResponder == null) {
       //console.log(`[debug] ServiceResponder not ready`);
+      // while a host rename holds the service back, keep it for its return
+      if (this._serviceOnHold) this._txt = values
       return
     }
 
@@ -586,6 +589,7 @@ export class Advertisement extends EventEmitter {
 
     this._hostnameResponder = null
     this._serviceResponder = null
+    this._serviceOnHold = false
 
     // need to check if active interface has changed
     this._cancelRetry()
@@ -736,8 +740,8 @@ export class Advertisement extends EventEmitter {
    * probing, so the name here isn't guaranteed yet.
    *
    * The hostname responder will update its A/AAAA record set with the new name
-   * when it does the renaming. The SRV record of the service follows once that
-   * name is verified, see _onHostProbed().
+   * when it does the renaming. The service is advertised again once that name
+   * is verified.
    *
    * @emits 'hostRenamed'
    *
@@ -748,28 +752,26 @@ export class Advertisement extends EventEmitter {
 
     const target = misc.fqdn(misc.escapeLabel(hostname), this._tld)
     this._hostname = hostname
-    this._hostRenamed = true
+
+    // The old name is another host's now and the new one is not verified yet,
+    // so the service stays silent until it is (see _onHostProbed)
+    if (this._serviceResponder) {
+      this._serviceResponder.stop()
+      this._serviceResponder = null
+      this._serviceOnHold = true
+    }
 
     this.emit('hostRenamed', target)
   }
 
-  private _hostRenamed = false
+  private _serviceOnHold = false
 
-  /**
-   * Points the service at the new host name after a rename. Doing that before
-   * the name is probed would send an unverified name, and the A/AAAA records
-   * going along with the SRV record would hold back their own announcement for
-   * a second (RFC 6762 section 6).
-   */
+  /** Advertises the service again, now under the verified new host name. */
   private _onHostProbed() {
-    if (!this._hostRenamed) return
-    this._hostRenamed = false
+    if (!this._serviceOnHold) return
+    this._serviceOnHold = false
 
-    const target = misc.fqdn(misc.escapeLabel(this._hostname), this._tld)
-
-    this._serviceResponder?.updateEach(RType.SRV, (record) => {
-      ;(<SRVRecord>record).target = target
-    })
+    this._advertiseService()
   }
 
   /**

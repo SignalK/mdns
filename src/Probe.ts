@@ -213,7 +213,10 @@ export class Probe extends EventEmitter {
     // Only answers count: the announcement of a service carries the host's
     // records as additionals, whether or not the host name was verified, and
     // our own comes back to us while the host name is still being probed.
-    if (new RecordCollection(packet.answers).hasEach(this._authorities)) {
+    // A goodbye (TTL 0) withdraws records, it does not verify them.
+    const live = packet.answers.filter((record) => record.ttl > 0)
+
+    if (new RecordCollection(live).hasEach(this._authorities)) {
       // [debug]: All probe records found in answer, completing early (${this._id});
       return this._complete(true)
     }

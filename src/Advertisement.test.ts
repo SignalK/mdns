@@ -571,22 +571,21 @@ describe('Advertisement', () => {
       expect(ad.hostname).to.equal('boat')
     })
 
-    it('should update the service responders SRV targets once the name is probed', () => {
+    it('should hold the service back until the new name is probed', () => {
       const { ad } = harness('_http._tcp', 1234, { host: 'Host' })
-
-      const SRV = new SRVRecord({ name: 'SRV', target: 'Host' })
-
       const serviceResponder = Fake.Responder()
-      serviceResponder.updateEach.yields(SRV)
       ;(ad as any)._serviceResponder = <any>serviceResponder
+      const advertise = sinon.stub(ad as any, '_advertiseService')
+
       ;(ad as any)._onHostRename('Host-2')
 
-      // not before the new name is probed
-      expect(serviceResponder.updateEach).to.not.have.been.called
+      expect(serviceResponder.stop).to.have.been.called
+      expect(advertise).to.not.have.been.called
 
       ;(ad as any)._onHostProbed()
+      ;(ad as any)._onHostProbed()
 
-      expect(SRV.target).to.be.equal('Host-2.local.')
+      expect(advertise).to.have.been.calledOnce
     })
   })
 
