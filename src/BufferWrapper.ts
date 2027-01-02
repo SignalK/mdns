@@ -239,10 +239,11 @@ export class BufferWrapper {
 
   /**
    * Writes a fully qualified domain name
-   * Same rules as readFQDN above. Does compression. Only dots that are not
-   * escaped separate labels.
+   * Same rules as readFQDN above. Compresses unless told not to. Only dots that
+   * are not escaped separate labels.
    *
    * @param {string} name
+   * @param {boolean} [compress] false where RFC 6762 18.14 forbids compression
    */
   writeFQDN(name: string, compress = true) {
     // convert name into an array of buffers
