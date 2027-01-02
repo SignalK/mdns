@@ -1,0 +1,42 @@
+# Fails a pull request whose title is not a Conventional Commit in the form
+# CONTRIBUTING.md describes. The title becomes the squash commit on main,
+# which label-by-title.yml, release.yml and the release-please gate read, so
+# a title outside the convention would get no label and start no release.
+# Made a required check in the branch rules, it blocks the merge;
+# release-please.yml reports it for the release PR, on which it cannot run.
+#
+# pull_request, not pull_request_target: it reads only the title from the
+# event, needs no token and checks out nothing.
+name: pr-title
+
+on:
+  pull_request:
+    branches: [main]
+    # synchronize, so that every new head carries the check.
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: pr-title
+    concurrency:
+      group: pr-title-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # The types label-by-title.yml knows, an optional scope, an optional
+          # `!` after it, a colon and one space, then a subject that starts
+          # with a lowercase letter or a digit and has no full stop at the end.
+          # GitHub's `Revert "..."` does not pass: release-please skips it.
+          conventional='^(feat|fix|perf|revert|docs|test|refactor|style|ci|build|chore)(\([a-z0-9][a-z0-9-]*\))?!?: [a-z0-9]'
+          if [[ "$TITLE" =~ $conventional ]] && [[ "$TITLE" != *. ]]; then
+            echo "'$TITLE' follows the convention"
+          else
+            echo "::error title=Pull request title::'$TITLE' is not <type>(<scope>): <subject> as CONTRIBUTING.md describes, e.g. 'fix(query): keep the timeout of a restarted query'. A revert is titled 'revert: <subject>'."
+            exit 1
+          fi
