@@ -235,17 +235,44 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       expect(s.sent).to.have.lengthOf(1)
     })
 
-    it.fails(
-      '[rfc6762-7.2-p2-r2] [rfc6762-6-p11-r2] has answered a truncated query by 500 ms',
-      async () => {
-        // 400-500 ms replace the 20-120 ms delay of a shared answer, but this adds them up
-        sinon.stub(Math, 'random').returns(0.999)
-        s.receive(truncated())
+    it('[rfc6762-7.2-p2-r2] [rfc6762-6-p11-r2] has answered a truncated query by 500 ms', async () => {
+      // 400-500 ms replace the 20-120 ms delay of a shared answer
+      sinon.stub(Math, 'random').returns(0.999)
+      s.receive(truncated())
 
-        await vi.advanceTimersByTimeAsync(501)
-        expect(s.sent).to.have.lengthOf(1)
-      }
-    )
+      await vi.advanceTimersByTimeAsync(501)
+      expect(s.sent).to.have.lengthOf(1)
+    })
+
+    it('answers a truncated QU question by 500 ms too', async () => {
+      // multicast once, so that QU is answered by unicast
+      await s.ask(query([q('_http._tcp.local.', RType.PTR)]), 2000)
+      s.sent.length = 0
+      sinon.stub(Math, 'random').returns(0.999)
+      s.receive(query([q('_http._tcp.local.', RType.PTR, { QU: true })], { truncated: true }))
+
+      await vi.advanceTimersByTimeAsync(501)
+      expect(s.sent.map(({ address }) => address)).to.eql([REMOTE])
+    })
+
+    it('keeps the delay of a shared answer when the wait was cut short', async () => {
+      sinon.stub(Math, 'random').returns(0.999)
+      s.receive(truncated())
+      await vi.advanceTimersByTimeAsync(10)
+      s.receive(continuation([]))
+      await vi.advanceTimersByTimeAsync(10)
+      // a new query from the same host, so the truncated one is answered early
+      s.receive(query([q('boat.local.', RType.AAAA)]))
+
+      await vi.advanceTimersByTimeAsync(100) // 120 < the delay of 119.9 from now
+      expect(s.sent.flatMap(({ packet }) => packet.answers).map((r) => r.rrtype)).to.not.include(
+        RType.PTR
+      )
+      await vi.advanceTimersByTimeAsync(30)
+      expect(s.sent.flatMap(({ packet }) => packet.answers).map((r) => r.rrtype)).to.include(
+        RType.PTR
+      )
+    })
 
     it('[rfc6762-7.2-p3-r1] drops the answers a following packet lists as known', async () => {
       s.receive(truncated())
@@ -264,7 +291,7 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       await vi.advanceTimersByTimeAsync(399) // 300 + 399 < 300 + 400
 
       expect(s.sent).to.have.lengthOf(0)
-      await vi.advanceTimersByTimeAsync(222) // 300 + 500, and 120 for a shared answer
+      await vi.advanceTimersByTimeAsync(102) // 300 + 500
       expect(s.sent).to.have.lengthOf(1)
     })
 
@@ -278,7 +305,8 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       }
       expect(s.sent).to.have.lengthOf(0)
 
-      await vi.advanceTimersByTimeAsync(322) // 2000, and 120 for a shared answer
+      // the limit cut the last wait short, so the usual delay applies: 120 ms
+      await vi.advanceTimersByTimeAsync(322)
       expect(s.sent).to.have.lengthOf(1)
     })
   })
