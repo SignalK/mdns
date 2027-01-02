@@ -221,13 +221,35 @@ describe('RFC 6762 6 Responding', () => {
       }
     })
 
+    // both answers are unique, but another host may answer the other question
+    const both = (extra = {}) => [
+      q('boat.local.', RType.A, extra),
+      q('Inst._http._tcp.local.', RType.SRV, extra)
+    ]
+
     it('[rfc6762-6.3-p2-r1] delays the answers to a query with several questions by 20 to 120 ms', async () => {
-      // both answers are unique, but another host may answer the other question
-      const sent = await s.ask(
-        query([q('boat.local.', RType.A), q('Inst._http._tcp.local.', 33)]),
-        5
-      )
-      expect(sent).to.have.lengthOf(0)
+      // the first draw is the delay; a second one would send a response early
+      sinon.stub(Math, 'random').returns(0).onFirstCall().returns(0.999)
+
+      expect(await s.ask(query(both()), 118)).to.have.lengthOf(0)
+      await vi.advanceTimersByTimeAsync(3)
+      expect(s.sent, 'one from each responder').to.have.lengthOf(2)
+    })
+
+    it('delays unicast answers to such a query alike', async () => {
+      await s.ask(query(both()), 2000) // multicast once, so QU is answered by unicast
+      sinon.stub(Math, 'random').returns(0).onFirstCall().returns(0.999)
+
+      expect(await s.ask(query(both({ QU: true })), 118)).to.have.lengthOf(0)
+      await vi.advanceTimersByTimeAsync(3)
+      expect(s.sent.map(({ address }) => address)).to.eql([REMOTE, REMOTE])
+    })
+
+    it('adds no delay to the wait for the rest of a truncated query', async () => {
+      sinon.stub(Math, 'random').returns(0.999)
+      const sent = await s.ask(query(both(), { truncated: true }), 505)
+
+      expect(sent).to.have.lengthOf(2)
     })
   })
 })
