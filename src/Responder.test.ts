@@ -4,6 +4,7 @@ import { expect } from 'chai'
 import sinon from 'sinon'
 import _ from 'lodash'
 
+import { RecordCollection } from './RecordCollection.js'
 import { Packet } from './Packet.js'
 import {
   ARecord,
@@ -827,9 +828,8 @@ describe('Responder', () => {
     })
 
     it('should announce again when another responder gives less than half the TTL (RFC 6762 section 6.6)', () => {
-      const { responder } = harness(records, bridgeable)
+      const { responder, response } = harness(records, bridgeable)
       sinon.stub(responder, 'transition')
-      sinon.stub(responder, '_sendAnnouncement')
       const own = records[0]!
       const copy = own.clone()
 
@@ -837,12 +837,28 @@ describe('Responder', () => {
       copy.ttl = Math.ceil(own.ttl / 2)
       packet.setAnswers([copy])
       responder._onAnswer(packet)
-      expect(responder._sendAnnouncement).to.not.have.been.called
+      expect(response.add).to.not.have.been.called
 
       copy.ttl = Math.floor(own.ttl / 2) - 1
       responder._onAnswer(packet)
-      expect(responder._sendAnnouncement).to.have.been.calledOnce
+      // that record only, not the whole set
+      expect(response.add).to.have.been.calledOnceWith([own])
       expect(responder.transition).to.not.have.been.called
+    })
+
+    it('should only probe, not also correct the TTL, when the packet conflicts', () => {
+      const { responder, response } = harness(records)
+      sinon.stub(responder, 'transition')
+      const copy = records[0]!.clone()
+      copy.ttl = 1
+
+      const packet = new Packet()
+      packet.setAnswers([copy])
+      sinon.stub(RecordCollection.prototype, 'getConflicts').returns([records[0]!])
+      responder._onAnswer(packet)
+
+      expect(responder.transition).to.have.been.calledOnceWith('probing')
+      expect(response.add).to.not.have.been.called
     })
 
     it('should do nothing with non-conflicting answers', () => {

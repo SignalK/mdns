@@ -85,6 +85,35 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
     })
   })
 
+  describe('6.6 correcting a short TTL', () => {
+    const corrections = (sent: Stack['sent']) =>
+      sent.filter(({ packet }) => packet.answers.some((r) => r.rrtype === RType.A && r.ttl === 120))
+
+    it('[rfc6762-6.6-p6-r1] corrects a TTL that arrives right after it sent the record, once the second has passed', async () => {
+      s.sent.length = 0
+      s.receive(query([q('boat.local.', RType.A)]))
+      await vi.advanceTimersByTimeAsync(30)
+      s.receive(response([boatA(30)]))
+      await vi.advanceTimersByTimeAsync(2000)
+
+      const [answer, correction, ...more] = corrections(s.sent)
+      expect(more).to.have.lengthOf(0)
+      expect(correction!.at - answer!.at).to.be.at.least(1000)
+    })
+
+    it('[rfc6762-6.6-p6-r1] announces only the record that was given the short TTL', async () => {
+      const sent = await s.ask(response([boatA(30)]), 2000)
+
+      expect(sent.flatMap(({ packet }) => packet.answers).map((r) => r.rrtype)).to.eql([RType.A])
+    })
+
+    it('[rfc6762-6.6-p6-r1] corrects a short TTL given by another responder on this machine', async () => {
+      const sent = await s.ask(response([boatA(30)]), 2000, LOCAL)
+
+      expect(corrections(sent)).to.have.lengthOf(1)
+    })
+  })
+
   describe('6.7 legacy unicast responses', () => {
     const legacyQuery = () => {
       const packet = query([

@@ -254,6 +254,8 @@ export class Responder extends StateMachine {
       // stop any active announcements / responses before changing state
       exit: () => {
         this._stopActives()
+        this._timers.clear('ttl-correction')
+        this._shortLived = new RecordCollection<ResourceRecord>()
       }
     },
 
@@ -351,6 +353,7 @@ export class Responder extends StateMachine {
   _instance: string
   private _isHostname: boolean
   _timers = new TimerContainer()
+  private _shortLived = new RecordCollection<ResourceRecord>()
   _conflicts = new ConflictCounter()
 
   /**
@@ -500,6 +503,29 @@ export class Responder extends StateMachine {
     if (this.state === 'stopped') return // [debug]: ... already stopped!;
 
     this.createMulticastResponse().add(this._records).repeat(num).start()
+  }
+
+  /**
+   * Announces the records again that another responder gave a much lower TTL.
+   * A record sent within the last second would be held back (section 6), so
+   * the correction waits until that second has passed.
+   */
+  private _correctShortLived() {
+    if (!this._shortLived.size || this._timers.has('ttl-correction')) return
+
+    const send = () => {
+      const records = this._shortLived.toArray()
+      this._shortLived = new RecordCollection<ResourceRecord>()
+      this.createMulticastResponse().add(records).start()
+    }
+
+    const recent = this._shortLived
+      .toArray()
+      .some((record) => this._interface.hasRecentlySent(record, 1))
+
+    // a little over the second, which counts its end as within
+    if (recent) this._timers.set('ttl-correction', send, ONE_SECOND + 100)
+    else send()
   }
 
   _sendGoodbye(onComplete: () => void) {
@@ -770,28 +796,29 @@ export class Responder extends StateMachine {
 
     // Bonjour/Avahi on this machine answer for the same host name with their
     // own record set; that is not a conflict with another device.
-    if (packet.isLocal()) return
+    if (!packet.isLocal()) {
+      const conflicts = records.getConflicts(incoming)
 
-    // Another responder holds the same record with less than half our TTL:
-    // queriers would drop it early, so announce ours again (RFC 6762, 6.6)
-    const shortLived = [...incoming.toArray()].some(
-      (record) => record.ttl < (records.get(record)?.ttl ?? 0) / 2
-    )
+      if (conflicts.length) {
+        // if the conflicts are just due to a bridged packet, re-announce instead
+        if (this._bridgeable.hasEach(conflicts)) {
+          // [debug]: Bridged packet detected, re-announcing records. (${this._id});
+          return this._sendAnnouncement()
+        }
 
-    if (shortLived) this._sendAnnouncement()
-
-    const conflicts = records.getConflicts(incoming)
-
-    if (conflicts.length) {
-      // if the conflicts are just due to a bridged packet, re-announce instead
-      if (this._bridgeable.hasEach(conflicts)) {
-        // [debug]: Bridged packet detected, re-announcing records. (${this._id});
-        return this._sendAnnouncement()
+        // re-probe needed to verify uniqueness (doesn't rename until probing fails)
+        // [debug]: Found conflict on incoming records, re-probing. (${this._id});
+        return this.transition('probing')
       }
-
-      // re-probe needed to verify uniqueness (doesn't rename until probing fails)
-      // [debug]: Found conflict on incoming records, re-probing. (${this._id});
-      return this.transition('probing')
     }
+
+    // Another responder, on this machine or not, holds a record of ours with
+    // less than half our TTL: queriers would drop it early (RFC 6762, 6.6)
+    incoming.toArray().forEach((record) => {
+      const own = records.get(record)
+      if (own && record.ttl < own.ttl / 2) this._shortLived.add(own)
+    })
+
+    this._correctShortLived()
   }
 }

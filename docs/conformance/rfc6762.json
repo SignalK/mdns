@@ -922,7 +922,10 @@
       "applicability": "implemented",
       "reviewed": true,
       "tests": [
-        "rfc6762.traffic.test.ts :: announces a record another responder sent with a TTL below half of its own"
+        "rfc6762.traffic.test.ts :: announces a record another responder sent with a TTL below half of its own",
+        "rfc6762.traffic.test.ts :: announces only the record that was given the short TTL",
+        "rfc6762.traffic.test.ts :: corrects a TTL that arrives right after it sent the record, once the second has passed",
+        "rfc6762.traffic.test.ts :: corrects a short TTL given by another responder on this machine"
       ]
     },
     {
