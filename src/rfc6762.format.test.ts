@@ -141,7 +141,7 @@ describe('RFC 6762 18 message format', () => {
       sent.forEach(({ raw }) => expect(flags(raw) & AA).to.equal(AA))
     })
 
-    it.fails('[rfc6762-18.4-p2-r2] ignores the AA bit of a response it receives', () => {
+    it('[rfc6762-18.4-p2-r2] ignores the AA bit of a response it receives', () => {
       const packet = response([new ARecord({ name: 'other.local.', address: '192.168.0.77' })])
       packet.header.AA = 0
       const before = s.intf.cache.size

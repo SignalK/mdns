@@ -103,6 +103,20 @@ describe('Packet', () => {
     })
   })
 
+  describe('#isValid', () => {
+    it('should accept a response without the AA bit (RFC 6762 section 18.4)', () => {
+      const packet = new Packet()
+      packet.setResponseBit()
+      packet.setAnswers([new ARecord({ name: 'host.local.', address: '192.168.1.5' })])
+      packet.header.AA = 0
+
+      const received = new Packet(packet.toBuffer())
+
+      expect(received.header.AA).to.equal(0)
+      expect(received.isValid()).to.be.true
+    })
+  })
+
   describe('#parseBuffer', () => {
     const isResourceRecord = (record: unknown) => record instanceof ResourceRecord
     const isQueryRecord = (record: unknown) => record instanceof QueryRecord
