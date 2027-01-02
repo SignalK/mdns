@@ -244,20 +244,17 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       ).to.have.lengthOf(0)
     })
 
-    it.fails(
-      '[rfc6762-7.4-p1-r2] still sends its answer when the other host gave it a lower TTL',
-      async () => {
-        sinon.stub(Math, 'random').returns(0.9)
-        s.receive(query([q('_http._tcp.local.', RType.PTR)]))
-        await vi.advanceTimersByTimeAsync(50)
-        s.receive(response([ptr(100)]), '192.168.0.60')
-        await vi.advanceTimersByTimeAsync(1000)
+    it('[rfc6762-7.4-p1-r2] still sends its answer when the other host gave it a lower TTL', async () => {
+      sinon.stub(Math, 'random').returns(0.9)
+      s.receive(query([q('_http._tcp.local.', RType.PTR)]))
+      await vi.advanceTimersByTimeAsync(50)
+      s.receive(response([ptr(100)]), '192.168.0.60')
+      await vi.advanceTimersByTimeAsync(1000)
 
-        expect(
-          s.sent.flatMap(({ packet }) => packet.answers).filter((r) => r.rrtype === RType.PTR)
-        ).to.have.lengthOf(1)
-      }
-    )
+      expect(
+        s.sent.flatMap(({ packet }) => packet.answers).filter((r) => r.rrtype === RType.PTR)
+      ).to.have.lengthOf(1)
+    })
   })
 
   describe('6 limits on how often a record is sent', () => {

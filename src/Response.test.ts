@@ -280,6 +280,20 @@ describe('MulticastResponse', () => {
       expect(response._queuedPacket.answers).to.eql([B]) // <-- A suppressed
     })
 
+    it('should not suppress an answer seen with a shorter TTL (RFC 6762 section 7.4)', () => {
+      const response = new MulticastResponse(intf, offswitch)
+
+      response._queuedPacket = new Packet()
+      response._queuedPacket.setAnswers([A, B])
+
+      const packet = new Packet()
+      packet.setAnswers([new TXTRecord({ name: 'A', ttl: A.ttl - 1 })])
+
+      response._onAnswer(packet)
+
+      expect(response._queuedPacket.answers).to.eql([A, B])
+    })
+
     it('should not suppress TTL=0 answers', () => {
       const response = new MulticastResponse(intf, offswitch)
       const dead = new TXTRecord({ name: 'A', ttl: 0 })

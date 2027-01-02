@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 87.4 %** (173 of 198 requirements covered by a passing test)
+**Progress: 87.9 %** (174 of 198 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -62,7 +62,7 @@ its paragraph unless the matrix says otherwise.
 | 7.1 | 5 | 4 | 1 | 0 | 1 | 0 |
 | 7.2 | 5 | 3 | 2 | 0 | 0 | 0 |
 | 7.3 | 1 | 1 | 0 | 0 | 0 | 0 |
-| 7.4 | 2 | 1 | 1 | 0 | 1 | 0 |
+| 7.4 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 8 | 1 | 1 | 0 | 0 | 1 | 0 |
 | 8.1 | 11 | 7 | 2 | 1 | 2 | 1 |
 | 8.2 | 8 | 8 | 0 | 0 | 1 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 173 | 20 | 5 | 74 | 2 |
+| **Total** | 200 | 174 | 19 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -139,7 +139,6 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-7.1-p4-r3 | MUST NOT | does not answer when the answer is known with exactly half its TTL | new-1: A known answer with exactly half of the TTL does not suppress the answer. |
 | rfc6762-7.2-p2-r2 | informational | has answered a truncated query by 500 ms | new-2: The answer to a truncated query can take longer than 500 ms. |
 | rfc6762-7.2-p4-r1 | SHOULD | waits another 400 to 500 ms after a following packet that is truncated too | F-15: A further truncated packet of known answers does not restart the 400 to 500 ms wait. |
-| rfc6762-7.4-p1-r2 | SHOULD | still sends its answer when the other host gave it a lower TTL | F-14: An own answer is suppressed by another one even if that one has a lower TTL. |
 | rfc6762-8.1-p8-r2 | MUST | ignores an apparent conflict that arrives before its first probe | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
 | rfc6762-8.1-p8-r3 | MUST | takes any answer with the probed name for a conflict, whatever its type | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
 | rfc6762-8.4-p3-r1 | SHOULD NOT | does not update its records more than ten times a minute | new-4: Record updates are not limited to ten a minute. |
