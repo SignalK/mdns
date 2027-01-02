@@ -703,6 +703,20 @@ describe('NetworkInterface', function () {
   })
 
   describe('#_addToCache()', function () {
+    it('should not cache pseudo records such as OPT (RFC 6762 section 10.2)', () => {
+      const networkInterface = new NetworkInterface()
+      const opt = new TXTRecord({ name: '.' })
+      opt.rrtype = 41 as any
+
+      const packet = new Packet()
+      packet.setAdditionals([opt])
+      sinon.spy(networkInterface.cache, 'add')
+
+      networkInterface._addToCache(packet)
+
+      expect(networkInterface.cache.add).to.not.have.been.called
+    })
+
     it('should add records to cache & flush unique records', () => {
       const networkInterface = new NetworkInterface()
 

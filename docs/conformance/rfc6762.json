@@ -13,7 +13,6 @@
     "F-22": "Unicast responses are accepted although no QU question asked for them.",
     "F-23": "Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC.",
     "F-24": "Legacy unicast replies compress the target of SRV records.",
-    "F-26": "Pseudo records such as OPT are cached.",
     "new-1": "A known answer with exactly half of the TTL does not suppress the answer.",
     "new-2": "The answer to a truncated query can take longer than 500 ms.",
     "new-3": "After a rename the new host name is not probed.",
@@ -2031,8 +2030,7 @@
       "paragraph": 15,
       "summary": "does not cache a pseudo record such as OPT",
       "level": "informational",
-      "applicability": "gap",
-      "finding": "F-26",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": ["rfc6762.cache.test.ts :: does not cache a pseudo record such as OPT"]
     },
