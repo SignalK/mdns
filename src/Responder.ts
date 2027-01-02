@@ -14,6 +14,7 @@ import { NetworkInterface } from './NetworkInterface.js'
 import type { Packet } from './Packet.js'
 import type { PTRRecord } from './ResourceRecord.js'
 import type { QueryRecord } from './QueryRecord.js'
+import { foldCase } from './foldCase.js'
 const ONE_SECOND = 1000
 
 // RFC 6762 7.2: wait 400-500 ms for the rest of a truncated query's known answers
@@ -580,7 +581,7 @@ export class Responder extends StateMachine {
     packet.questions.forEach((question) => {
       // check if negative responses are needed for this question, ie responder
       // controls the name but doesn't have rrtype XYZ record. send NSEC instead.
-      const shouldAnswer = question.name.toUpperCase() === name.toUpperCase()
+      const shouldAnswer = foldCase(question.name) === foldCase(name)
       let answered = false
 
       records.forEach((record) => {
@@ -683,7 +684,7 @@ export class Responder extends StateMachine {
     questions.forEach((question) => {
       // Check if negative responses are needed for this question, ie responder
       // controls the name but doesn't have rrtype XYZ record. send NSEC instead.
-      const shouldAnswer = question.name.toUpperCase() === name.toUpperCase()
+      const shouldAnswer = foldCase(question.name) === foldCase(name)
       let answered = false
 
       records.forEach((record) => {
