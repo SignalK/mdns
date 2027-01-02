@@ -246,9 +246,8 @@ export class MulticastResponse extends EventEmitter {
 
     // another answer counts as ours only if it lives at least as long (RFC
     // 6762, section 7.4); that leaves goodbyes out too
-    const incoming = packet.answers.filter(
-      (answer) =>
-        answer.ttl !== 0 && outgoing.some((own) => own.equals(answer) && answer.ttl >= own.ttl)
+    const incoming = packet.answers.filter((answer) =>
+      outgoing.some((own) => own.equals(answer) && answer.ttl >= own.ttl)
     )
 
     // suppress outgoing answers that also appear in incoming records

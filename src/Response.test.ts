@@ -294,6 +294,20 @@ describe('MulticastResponse', () => {
       expect(response._queuedPacket.answers).to.eql([A, B])
     })
 
+    it('should suppress an answer seen with a longer TTL', () => {
+      const response = new MulticastResponse(intf, offswitch)
+
+      response._queuedPacket = new Packet()
+      response._queuedPacket.setAnswers([A, B])
+
+      const packet = new Packet()
+      packet.setAnswers([new TXTRecord({ name: 'A', ttl: A.ttl + 1 })])
+
+      response._onAnswer(packet)
+
+      expect(response._queuedPacket.answers).to.eql([B])
+    })
+
     it('should not suppress TTL=0 answers', () => {
       const response = new MulticastResponse(intf, offswitch)
       const dead = new TXTRecord({ name: 'A', ttl: 0 })
@@ -303,6 +317,8 @@ describe('MulticastResponse', () => {
 
       const packet = new Packet()
       packet.setAnswers([dead])
+
+      response._onAnswer(packet)
 
       expect(response._queuedPacket.answers).to.eql([A, B]) // <-- not suppressed
     })
