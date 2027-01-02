@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 88.9 %** (176 of 198 requirements covered by a passing test)
+**Progress: 89.4 %** (177 of 198 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -69,7 +69,7 @@ its paragraph unless the matrix says otherwise.
 | 8.2.1 | 3 | 3 | 0 | 0 | 1 | 0 |
 | 8.3 | 6 | 6 | 0 | 0 | 1 | 0 |
 | 8.4 | 3 | 2 | 1 | 0 | 0 | 0 |
-| 9 | 6 | 5 | 1 | 0 | 1 | 0 |
+| 9 | 6 | 6 | 0 | 0 | 1 | 0 |
 | 10 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 10.1 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 10.2 | 11 | 10 | 0 | 1 | 1 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 176 | 17 | 5 | 74 | 2 |
+| **Total** | 200 | 177 | 16 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -141,7 +141,6 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-8.1-p8-r2 | MUST | ignores an apparent conflict that arrives before its first probe | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
 | rfc6762-8.1-p8-r3 | MUST | takes any answer with the probed name for a conflict, whatever its type | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
 | rfc6762-8.4-p3-r1 | SHOULD NOT | does not update its records more than ten times a minute | new-4: Record updates are not limited to ten a minute. |
-| rfc6762-9-p8-r1 | informational | probes the new name after a rename, and announces it | new-3: After a rename the new host name is not probed. |
 | rfc6762-10.3-p1-r1 | informational | flushes the records it learned on an interface when the interface changes its network | F-21: The records learned on an interface are not flushed when its network changes. |
 | rfc6762-10.4-p5-r1 | informational | lets a client report a stale record, and queries for it twice | new-5: There is no way for a client to report a stale record (reconfirm). |
 | rfc6762-10.4-p6-r1 | MUST | flushes a reported record after ten seconds without an answer | new-5: There is no way for a client to report a stale record (reconfirm). |

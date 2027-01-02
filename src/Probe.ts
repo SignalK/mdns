@@ -209,8 +209,14 @@ export class Probe extends EventEmitter {
     const incoming = new RecordCollection([...packet.answers, ...packet.additionals])
 
     // if incoming records match the probes records exactly, including rdata,
-    // then the record set has already been probed and verified by someone else
-    if (incoming.hasEach(this._authorities)) {
+    // then the record set has already been probed and verified by someone else.
+    // Only answers count: the announcement of a service carries the host's
+    // records as additionals, whether or not the host name was verified, and
+    // our own comes back to us while the host name is still being probed.
+    // A goodbye (TTL 0) withdraws records, it does not verify them.
+    const live = packet.answers.filter((record) => record.ttl > 0)
+
+    if (new RecordCollection(live).hasEach(this._authorities)) {
       // [debug]: All probe records found in answer, completing early (${this._id});
       return this._complete(true)
     }

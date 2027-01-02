@@ -13,7 +13,6 @@
     "F-24": "Legacy unicast replies compress the target of SRV records.",
     "new-1": "A known answer with exactly half of the TTL does not suppress the answer.",
     "new-2": "The answer to a truncated query can take longer than 500 ms.",
-    "new-3": "After a rename the new host name is not probed.",
     "new-4": "Record updates are not limited to ten a minute.",
     "new-5": "There is no way for a client to report a stale record (reconfirm)."
   },
@@ -1809,10 +1808,12 @@
       "paragraph": 8,
       "summary": "probes the new name after a rename, and announces it",
       "level": "informational",
-      "applicability": "gap",
-      "finding": "new-3",
+      "applicability": "implemented",
       "reviewed": true,
-      "tests": ["rfc6762.probing.test.ts :: probes the new name after a rename, and announces it"]
+      "tests": [
+        "rfc6762.probing.test.ts :: announces the new host name after a rename",
+        "rfc6762.probing.test.ts :: probes the new name after a rename"
+      ]
     },
     {
       "id": "rfc6762-9-p14-r1",
