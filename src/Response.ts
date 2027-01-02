@@ -242,9 +242,13 @@ export class MulticastResponse extends EventEmitter {
     // (ignore packets that came from this interface)
     if (packet.isLocal()) return
 
-    // ignore goodbyes in suppression check
-    const incoming = packet.answers.filter((answer) => answer.ttl !== 0)
     const outgoing = this._queuedPacket.answers
+
+    // another answer counts as ours only if it lives at least as long (RFC
+    // 6762, section 7.4); that leaves goodbyes out too
+    const incoming = packet.answers.filter((answer) =>
+      outgoing.some((own) => own.equals(answer) && answer.ttl >= own.ttl)
+    )
 
     // suppress outgoing answers that also appear in incoming records
     const answers = new RecordCollection(outgoing).difference(incoming).toArray()

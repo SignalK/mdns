@@ -4,7 +4,6 @@
   "findings": {
     "F-07": "A named interface drops multicast packets whose source address is outside its own subnets.",
     "F-13": "A record that another responder sends with less than half of our TTL is not announced again.",
-    "F-14": "An own answer is suppressed by another one even if that one has a lower TTL.",
     "F-15": "A further truncated packet of known answers does not restart the 400 to 500 ms wait.",
     "F-16": "A query with several questions is answered without the random delay.",
     "F-17": "Responses that are pending at the same time are not aggregated into one.",
@@ -1290,8 +1289,7 @@
       "paragraph": 1,
       "summary": "still sends its answer when the other host gave it a lower TTL",
       "level": "SHOULD",
-      "applicability": "gap",
-      "finding": "F-14",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.traffic.test.ts :: still sends its answer when the other host gave it a lower TTL"
