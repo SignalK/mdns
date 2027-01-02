@@ -202,13 +202,10 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
       expect(sent).to.have.lengthOf(0)
     })
 
-    it.fails(
-      '[rfc6762-7.1-p4-r3] does not answer when the answer is known with exactly half its TTL',
-      async () => {
-        const sent = await s.ask(query([q('boat.local.', RType.A)], { known: [boatA(60)] }))
-        expect(sent).to.have.lengthOf(0)
-      }
-    )
+    it('[rfc6762-7.1-p4-r3] does not answer when the answer is known with exactly half its TTL', async () => {
+      const sent = await s.ask(query([q('boat.local.', RType.A)], { known: [boatA(60)] }))
+      expect(sent).to.have.lengthOf(0)
+    })
 
     it('[rfc6762-7.1-p4-r2] answers when the known answer has less than half its TTL left', async () => {
       const sent = await s.ask(query([q('boat.local.', RType.A)], { known: [boatA(59)] }))
