@@ -3086,12 +3086,12 @@
       "id": "rfc6762-AppC-p4-r1",
       "section": "AppC",
       "paragraph": 4,
-      "summary": "reads names of 255 octets and refuses names that are longer",
+      "summary": "reads names of 255 octets and refuses names over 255 plus the root",
       "level": "informational",
       "applicability": "implemented",
       "reviewed": true,
       "tests": [
-        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names that are longer"
+        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names over 255 plus the root"
       ]
     },
     {
@@ -3104,7 +3104,7 @@
       "reviewed": true,
       "tests": [
         "BufferWrapper.test.ts :: should allow 255 octets plus the root (RFC 6762 appendix C)",
-        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names that are longer"
+        "rfc6762.format.test.ts :: reads names of 255 octets and refuses names over 255 plus the root"
       ]
     },
     {
