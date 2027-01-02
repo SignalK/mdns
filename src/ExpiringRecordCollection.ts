@@ -197,8 +197,8 @@ export class ExpiringRecordCollection extends EventEmitter {
    */
   clear() {
     // [debug.verbose]: #clear()
-
-    this.removeAllListeners()
+    // the listeners stay: they belong to the queries and resolvers that added
+    // them, which remove their own when they stop
     Object.values(this._timerContainers).forEach((timers) => timers.clear())
 
     this.size = 0
