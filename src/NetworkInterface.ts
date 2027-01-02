@@ -811,6 +811,11 @@ export class NetworkInterface extends EventEmitter {
     return this._history.hasAddedWithin(record, range)
   }
 
+  /** Milliseconds since the record was last multicast here, if it still counts. */
+  msSinceSent(record: ResourceRecord) {
+    return this._history.age(record)
+  }
+
   /**
    * Which response last multicast the record on this interface (the packet's
    * sender), if it was sent and the sender was named.

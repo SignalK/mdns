@@ -509,10 +509,11 @@ export class Responder extends StateMachine {
   /**
    * Announces the records again that another responder gave a much lower TTL.
    * A record sent within the last second would be held back (section 6), so
-   * the correction waits until that second has passed.
+   * the correction goes out as soon as that second has passed. That is still
+   * in time after a goodbye, which came later than our own packet.
    */
   private _correctShortLived() {
-    if (!this._shortLived.size || this._timers.has('ttl-correction')) return
+    if (!this._shortLived.size) return
 
     const send = () => {
       const records = this._shortLived.toArray()
@@ -520,12 +521,17 @@ export class Responder extends StateMachine {
       this.createMulticastResponse().add(records).start()
     }
 
-    const recent = this._shortLived
-      .toArray()
-      .some((record) => this._interface.hasRecentlySent(record, 1))
+    const waits = this._shortLived.toArray().map((record) => {
+      const age = this._interface.msSinceSent(record)
+      // a few ms over the second, which counts its end as within
+      return age === undefined || age > ONE_SECOND ? 0 : ONE_SECOND + 5 - age
+    })
 
-    // a little over the second, which counts its end as within
-    if (recent) this._timers.set('ttl-correction', send, ONE_SECOND + 100)
+    const wait = Math.max(...waits)
+
+    // counted from our last send, so another packet does not push it back
+    this._timers.clear('ttl-correction')
+    if (wait) this._timers.set('ttl-correction', send, wait)
     else send()
   }
 
@@ -787,14 +793,6 @@ export class Responder extends StateMachine {
       ...packet.additionals
     ])
 
-    // Defensively re-announce records getting TTL=0'd by other responders.
-    const shouldFix = incoming.filter((record) => record.ttl === 0).hasAny(records)
-
-    if (shouldFix) {
-      // [debug]: Fixing goodbyes, re-announcing records. (${this._id});
-      return this._sendAnnouncement()
-    }
-
     // Bonjour/Avahi on this machine answer for the same host name with their
     // own record set; that is not a conflict with another device.
     if (!packet.isLocal()) {
@@ -814,7 +812,8 @@ export class Responder extends StateMachine {
     }
 
     // Another responder, on this machine or not, holds a record of ours with
-    // less than half our TTL: queriers would drop it early (RFC 6762, 6.6)
+    // less than half our TTL: queriers would drop it early (RFC 6762, 6.6). A
+    // goodbye is the extreme case, with one second to answer it (section 10.1)
     incoming.toArray().forEach((record) => {
       const own = records.get(record)
       if (own && record.ttl < own.ttl / 2) this._shortLived.add(own)

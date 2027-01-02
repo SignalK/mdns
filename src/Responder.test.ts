@@ -920,9 +920,8 @@ describe('Responder', () => {
     })
 
     it("should re-announce records TTL=0'd by another responder", () => {
-      const { responder } = harness(records, bridgeable)
+      const { responder, response } = harness(records, bridgeable)
       sinon.stub(responder, 'transition')
-      sinon.stub(responder, '_sendAnnouncement')
       responder._onAnswer(new Packet())
 
       const goodbyeRecord = SRV_1.clone()
@@ -934,7 +933,7 @@ describe('Responder', () => {
       responder._onAnswer(packet)
 
       expect(responder.transition).to.not.have.been.called
-      expect(responder._sendAnnouncement).to.have.been.called
+      expect(response.add).to.have.been.calledOnceWith([SRV_1])
     })
   })
 

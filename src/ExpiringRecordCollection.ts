@@ -79,6 +79,12 @@ export class ExpiringRecordCollection extends EventEmitter {
   private _expiring: Set<string>
   size = 0
 
+  /** Milliseconds since the record was last added, if it is held. */
+  age(record: ResourceRecord): number | undefined {
+    const time = this._insertionTime[record.hash]
+    return this.has(record) && time !== undefined ? Date.now() - time : undefined
+  }
+
   /**
    * Adds record. Re-added records refresh TTL expiration timers.
    * @param {ResourceRecord} record

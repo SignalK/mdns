@@ -114,6 +114,26 @@ describe('RFC 6762 5.4, 6.6, 6.7, 7 traffic', () => {
     })
   })
 
+  describe('10.1 rescuing a record after a goodbye', () => {
+    // the goodbye arrives 30 ms after we sent the record ourselves, and caches
+    // delete it one second after the goodbye
+    it('[rfc6762-10.1-p3-r2] sends its record again within a second of a goodbye for it, even if just sent', async () => {
+      s.sent.length = 0
+      s.receive(query([q('boat.local.', RType.A)]))
+      await vi.advanceTimersByTimeAsync(30)
+      const goodbye = Date.now()
+      s.receive(response([boatA(0)]))
+      await vi.advanceTimersByTimeAsync(1000)
+
+      const [answer, rescue, ...more] = s.sent.filter(({ packet }) =>
+        packet.answers.some((r) => r.rrtype === RType.A && r.ttl === 120)
+      )
+      expect(more).to.have.lengthOf(0)
+      expect(rescue!.at - answer!.at).to.be.at.least(1000)
+      expect(rescue!.at - goodbye).to.be.below(1000)
+    })
+  })
+
   describe('6.7 legacy unicast responses', () => {
     const legacyQuery = () => {
       const packet = query([

@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 89.4 %** (177 of 198 requirements covered by a passing test)
+**Progress: 89.4 %** (178 of 199 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -71,7 +71,7 @@ its paragraph unless the matrix says otherwise.
 | 8.4 | 3 | 2 | 1 | 0 | 0 | 0 |
 | 9 | 6 | 6 | 0 | 0 | 1 | 0 |
 | 10 | 2 | 2 | 0 | 0 | 1 | 0 |
-| 10.1 | 2 | 2 | 0 | 0 | 1 | 0 |
+| 10.1 | 3 | 3 | 0 | 0 | 1 | 0 |
 | 10.2 | 11 | 10 | 0 | 1 | 1 | 0 |
 | 10.3 | 1 | 0 | 1 | 0 | 1 | 0 |
 | 10.4 | 2 | 0 | 2 | 0 | 1 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 177 | 16 | 5 | 74 | 2 |
+| **Total** | 201 | 178 | 16 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
