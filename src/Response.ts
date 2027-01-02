@@ -13,6 +13,16 @@ import { NetworkPort } from './NetworkPort.js'
 
 const ONE_SECOND = 1000
 
+// How long the answers to a query with several questions wait
+const queryDelays = new WeakMap<Packet, number>()
+
+/** 20 to 120 ms, the same for every responder answering this query. */
+function delayFor(query: Packet) {
+  const delay = queryDelays.get(query) ?? misc.random(20, 120)
+  queryDelays.set(query, delay)
+  return delay
+}
+
 // Records already sent in a unicast response, per query. All responders on an
 // interface get the same Packet for a query, and several of them can own the
 // same record: every Advertisement has its own host name responder with the
@@ -90,6 +100,17 @@ export class MulticastResponse extends EventEmitter {
     this._delay = records.some((record) => !record.isUnique) ? misc.random(20, 120) : 0
     this._answers.addEach(records)
 
+    return this
+  }
+
+  /**
+   * Waits 20 to 120 ms even if every record is unique, for a query with several
+   * questions. All responders wait equally long for the same query: one that
+   * was faster would send the others' records as additionals, and their own
+   * answers would then be held back for a second. Call after add().
+   */
+  delayed(query: Packet) {
+    this._delay = delayFor(query)
     return this
   }
 
@@ -374,6 +395,15 @@ export class UnicastResponse extends EventEmitter {
 
   defensive(bool: boolean) {
     this._isDefensive = !!bool
+    return this
+  }
+
+  /**
+   * The same wait as a multicast answer to a query with several questions.
+   * Call after add(). Legacy responses are sent at once all the same.
+   */
+  delayed(query: Packet) {
+    this._delay = delayFor(query)
     return this
   }
 

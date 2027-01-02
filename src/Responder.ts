@@ -728,16 +728,24 @@ export class Responder extends StateMachine {
       // [debug]: Suppressing known answers (${this._id}): ${suppressed}
     }
 
+    // another host may answer the other questions (RFC 6762, section 6.3); a
+    // truncated query has waited longer than that already
+    const wait = questions.length > 1 && !packet.header.TC
+
     if (multicast.length) {
       // [debug]: Answering question with a multicast response. (${this._id});
 
-      this.createMulticastResponse().add(multicast).start()
+      const response = this.createMulticastResponse().add(multicast)
+      if (wait) response.delayed(packet)
+      response.start()
     }
 
     if (unicast.length) {
       // [debug]: Answering question with a unicast response. (${this._id});
 
-      this.createUnicastResponse().respondTo(packet).add(unicast).start()
+      const response = this.createUnicastResponse().respondTo(packet).add(unicast)
+      if (wait) response.delayed(packet)
+      response.start()
     }
   }
 
