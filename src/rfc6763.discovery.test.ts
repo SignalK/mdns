@@ -280,16 +280,14 @@ describe('RFC 6763 browsing and resolving what another host advertises', () => {
     stop()
   })
 
-  it.fails(
-    '[rfc6763-6.1-p9-r1] takes a service with no TXT record as one with an empty TXT record',
-    async () => {
-      const { up, stop } = await browse({ drop: (type) => type === RType.TXT })
-      stop()
+  it('[rfc6763-6.1-p9-r1] takes a service with no TXT record as one with an empty TXT record', async () => {
+    const { up, stop } = await browse({ drop: (type) => type === RType.TXT })
+    await vi.advanceTimersByTimeAsync(10_000)
+    stop()
 
-      expect(up).to.have.lengthOf(1)
-      expect(up[0].txt).to.eql({})
-    }
-  )
+    expect(up).to.have.lengthOf(1)
+    expect(up[0].txt).to.eql({})
+  })
 
   it.todo(
     '[rfc6763-5-p3-r1] uses the SRV record with the lowest priority, and picks among equals by weight'

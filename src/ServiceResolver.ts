@@ -8,7 +8,14 @@ import { TimerContainer } from './TimerContainer.js'
 import { StateMachine } from './StateMachine.js'
 
 import { RType } from './constants.js'
-import { AAAARecord, ARecord, ResourceRecord, SRVRecord, TXTRecord } from './ResourceRecord.js'
+import {
+  AAAARecord,
+  ARecord,
+  NSECRecord,
+  ResourceRecord,
+  SRVRecord,
+  TXTRecord
+} from './ResourceRecord.js'
 import { NetworkInterface } from './NetworkInterface.js'
 import { Packet } from './Packet.js'
 import { Service } from './Service.js'
@@ -88,7 +95,7 @@ export class ServiceResolver extends StateMachine {
         // Give resolver 10s to query and resolve. If it can't find
         // all the records it needs in 10s then something is probably wrong
 
-        this._timers.set('timeout', () => this.transition('stopped'), 10 * 1000)
+        this._timers.set('timeout', () => this._onResolveTimeout(), 10 * 1000)
 
         this._queryForMissing()
       },
@@ -407,6 +414,10 @@ export class ServiceResolver extends StateMachine {
     if (SRV) this._processSRV(SRV)
     if (TXT) this._processTXT(TXT)
 
+    // an NSEC that leaves TXT out says there is none (RFC 6762, section 6.1)
+    const NSEC = findOne({ rrtype: RType.NSEC, name: this.fullname }) as NSECRecord
+    if (NSEC && !TXT && !this.txtRaw && !NSEC.existing.includes(RType.TXT)) this._assumeEmptyTXT()
+
     if (!this.target) return this._changed
 
     const As = findAll({ rrtype: RType.A, name: this.target }) as ARecord[]
@@ -416,6 +427,22 @@ export class ServiceResolver extends StateMachine {
     if (AAAAs.length) AAAAs.forEach((AAAA) => this._processAddress(AAAA))
 
     return this._changed
+  }
+
+  /**
+   * A missing TXT record means the same as an empty one (RFC 6763, section
+   * 6.1). A device that has none may just stay silent about it, so a service
+   * that has everything else is resolved when the time for resolving is up.
+   */
+  _onResolveTimeout() {
+    if (!this.txtRaw) this._assumeEmptyTXT()
+    this.transition(this.isResolved() ? 'resolved' : 'stopped')
+  }
+
+  _assumeEmptyTXT() {
+    this.txt = {}
+    this.txtRaw = {}
+    this._changed = true
   }
 
   /** The service data as last reported by 'resolved' or 'updated'. */

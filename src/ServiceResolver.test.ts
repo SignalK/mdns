@@ -12,7 +12,8 @@ import {
   PTRRecord,
   ResourceRecord,
   SRVRecord,
-  TXTRecord
+  TXTRecord,
+  NSECRecord
 } from './ResourceRecord.js'
 import { RType } from './constants.js'
 import { ExpiringRecordCollection } from './ExpiringRecordCollection.js'
@@ -932,6 +933,30 @@ describe('ServiceResolver', () => {
 
         cleanUp()
       })
+    })
+
+    it('should resolve without a TXT record when the time is up (RFC 6763 section 6.1)', () => {
+      const { resolver } = harness()
+      const resolved = sinon.stub()
+      resolver.on('resolved', resolved)
+
+      resolver.start([SRV, A])
+      vi.advanceTimersByTime(10 * 1000 - 1)
+      expect(resolved).to.not.have.been.called
+
+      vi.advanceTimersByTime(1)
+      expect(resolved).to.have.been.calledOnce
+      expect(resolver.service().txt).to.eql({})
+    })
+
+    it('should resolve at once when an NSEC denies the TXT record (RFC 6762 section 6.1)', () => {
+      const { resolver } = harness()
+      const NSEC = new NSECRecord({ name: fullname, existing: [RType.SRV] })
+
+      resolver.start([SRV, A, NSEC])
+
+      expect(resolver.state).to.equal('resolved')
+      expect(resolver.service().txtRaw).to.eql({})
     })
 
     it('should ignore interface and cache events in stopped state', () => {
