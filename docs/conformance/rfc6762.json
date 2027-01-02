@@ -9,7 +9,7 @@
     "F-18": "While probing, conflicts before the first probe count, and answers of another record type do not.",
     "F-21": "The records learned on an interface are not flushed when its network changes.",
     "F-22": "Unicast responses are accepted although no QU question asked for them.",
-    "F-23": "Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC.",
+    "F-23": "Names are not normalised to precomposed UTF-8 (NFC).",
     "F-24": "Legacy unicast replies compress the target of SRV records.",
     "new-1": "A known answer with exactly half of the TTL does not suppress the answer.",
     "new-2": "The answer to a truncated query can take longer than 500 ms.",
@@ -2376,8 +2376,7 @@
       "paragraph": 6,
       "summary": "matches the case of ASCII letters only, so Möwe and MÖWE are different names",
       "level": "informational",
-      "applicability": "gap",
-      "finding": "F-23",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.format.test.ts :: matches the case of ASCII letters only, so Möwe and MÖWE are different names"

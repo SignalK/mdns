@@ -1,3 +1,5 @@
+import { foldCase } from './foldCase.js'
+
 /**
  * Deterministic JSON.stringify for resource record stuff
  *
@@ -10,7 +12,7 @@
  * @return {string}
  */
 function stringify(val: unknown): string {
-  if (typeof val === 'string') return JSON.stringify(val.toLowerCase())
+  if (typeof val === 'string') return JSON.stringify(foldCase(val))
 
   if (Array.isArray(val)) return `[${val.map(stringify)}]`
 
@@ -23,10 +25,9 @@ function stringify(val: unknown): string {
   ) {
     // keys are compared in lower case, so sort them that way too: {B, a} and
     // {b, A} must give the same string
-    const lower = (key: string) => key.toLowerCase()
     const str = Object.keys(val)
       .sort((a, b) =>
-        lower(a) < lower(b) ? -1 : lower(a) > lower(b) ? 1 : a < b ? -1 : a > b ? 1 : 0
+        foldCase(a) < foldCase(b) ? -1 : foldCase(a) > foldCase(b) ? 1 : a < b ? -1 : a > b ? 1 : 0
       )
       .map((key) => stringify(key) + ':' + stringify((val as Record<string, unknown>)[key]))
       .join(',')

@@ -7,6 +7,7 @@ import { sleep } from './sleep.js'
 import * as misc from './misc.js'
 import { NetworkInterface } from './NetworkInterface.js'
 import { ResourceRecord } from './ResourceRecord.js'
+import { foldCase } from './foldCase.js'
 
 let counter = 0
 const uniqueId = () => `id#${++counter}`
@@ -275,14 +276,14 @@ export class Probe extends EventEmitter {
     const has = (obj: object, prop: string) => Object.prototype.hasOwnProperty.call(obj, prop)
 
     this._authorities.toArray().forEach((r) => {
-      const key = r.name.toUpperCase()
+      const key = foldCase(r.name)
 
       if (has(local, key)) local[key].push(r)
       else local[key] = [r]
     })
 
     packet.authorities.forEach((r) => {
-      const key = r.name.toUpperCase()
+      const key = foldCase(r.name)
 
       // only include those that appear in the other group
       if (has(local, key)) {

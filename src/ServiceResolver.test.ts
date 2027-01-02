@@ -330,6 +330,18 @@ describe('ServiceResolver', () => {
   })
 
   describe('#_processRecords()', () => {
+    it('should keep the addresses when only the ASCII case of the target changes', () => {
+      const { resolver } = harness()
+      resolver.port = 9999
+      resolver.target = 'Boat.local.'
+      resolver.addresses = ['1.1.1.1']
+
+      resolver._processSRV(new SRVRecord({ name: fullname, target: 'boat.local.', port: 9999 }))
+
+      expect(resolver.addresses).to.eql(['1.1.1.1'])
+      expect((resolver as any)._changed).to.not.equal(true)
+    })
+
     it('should handle SRV changes', () => {
       const { resolver } = harness()
       resolver.port = 9999

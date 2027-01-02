@@ -405,18 +405,15 @@ describe('RFC 6762 18 message format', () => {
       }
     )
 
-    it.fails(
-      '[rfc6762-16-p6-r2] matches the case of ASCII letters only, so Möwe and MÖWE are different names',
-      async () => {
-        const sent = await s.ask(query([q('Boat.local.', RType.A)]))
-        expect(sent, 'ASCII case folds').to.have.lengthOf(1)
+    it('[rfc6762-16-p6-r2] matches the case of ASCII letters only, so Möwe and MÖWE are different names', async () => {
+      const sent = await s.ask(query([q('Boat.local.', RType.A)]))
+      expect(sent, 'ASCII case folds').to.have.lengthOf(1)
 
-        s.stop()
-        const fresh = await running({ host: 'möwe' })
-        const reply = await fresh.ask(query([q('MÖWE.local.', RType.A)]))
-        fresh.stop()
-        expect(reply, 'non-ASCII letters compare by their bytes').to.have.lengthOf(0)
-      }
-    )
+      s.stop()
+      const fresh = await running({ host: 'möwe' })
+      const reply = await fresh.ask(query([q('MÖWE.local.', RType.A)]))
+      fresh.stop()
+      expect(reply, 'non-ASCII letters compare by their bytes').to.have.lengthOf(0)
+    })
   })
 })

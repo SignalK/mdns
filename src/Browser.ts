@@ -1,3 +1,4 @@
+import { foldCase } from './foldCase.js'
 import * as misc from './misc.js'
 import { ServiceType } from './ServiceType.js'
 import { EventEmitter } from 'node:events'
@@ -261,7 +262,8 @@ export class Browser extends EventEmitter {
 
     if (this._state === STATE.STOPPED) return // debug.v('Already stopped, ignoring');
     if (answer.ttl === 0) return // debug.v('TTL=0, ignoring');
-    if (this._serviceTypes[name]) return // debug.v('Already found, ignoring');
+    const key = foldCase(name)
+    if (this._serviceTypes[key]) return // debug.v('Already found, ignoring');
 
     // [debug]: Found new service type: "${name}";
 
@@ -275,7 +277,7 @@ export class Browser extends EventEmitter {
       protocol: <'tcp' | 'udp'>(protocol ?? '').replace(/^_/, '')
     }
 
-    this._serviceTypes[name] = serviceType
+    this._serviceTypes[key] = serviceType
     this.emit('serviceUp', serviceType)
   }
 
@@ -298,7 +300,8 @@ export class Browser extends EventEmitter {
 
     if (this._state === STATE.STOPPED) return // debug.v('Already stopped, ignoring');
     if (answer.ttl === 0) return // debug.v('TTL=0, ignoring');
-    if (this._resolvers[name]) return // debug.v('Already found, ignoring');
+    const key = foldCase(name)
+    if (this._resolvers[key]) return // debug.v('Already found, ignoring');
 
     // [debug]: Found new service: "${name}";
 
@@ -310,7 +313,7 @@ export class Browser extends EventEmitter {
     }
 
     const resolver = this.createServiceResolver(name)
-    this._resolvers[name] = resolver
+    this._resolvers[key] = resolver
 
     resolver.once('resolved', () => {
       // [debug]: Service up;
@@ -319,7 +322,7 @@ export class Browser extends EventEmitter {
       // - only emit 'serviceDown' events once services that have been resolved
       if (!this._maintain) {
         resolver.stop()
-        delete this._resolvers[name]
+        delete this._resolvers[key]
       } else {
         resolver.once('down', () => this.emit('serviceDown', resolver.service()))
       }
@@ -334,7 +337,7 @@ export class Browser extends EventEmitter {
 
     resolver.once('down', () => {
       // [debug]: Service down;
-      delete this._resolvers[name]
+      delete this._resolvers[key]
     })
 
     resolver.start(additionals)

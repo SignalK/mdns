@@ -6,6 +6,7 @@ import { RClass, RNums, RType } from './constants.js'
 import * as misc from './misc.js'
 import type { QueryRecord } from './QueryRecord.js'
 import { MulticastDNS, ResolverOptions } from './MulticastDNS.js'
+import { foldCase } from './foldCase.js'
 
 export interface ResourceRecordInit {
   name: string
@@ -187,7 +188,7 @@ export abstract class ResourceRecord {
     return (
       (this.rrclass === question.qclass || question.qclass === RClass.ANY) &&
       (this.rrtype === question.qtype || question.qtype === RType.ANY) &&
-      this.name.toUpperCase() === question.name.toUpperCase()
+      foldCase(this.name) === foldCase(question.name)
     )
   }
 
@@ -265,7 +266,7 @@ export abstract class ResourceRecord {
     return Object.entries(properties).every(([key, value]) => {
       const own = fields[key]
       return typeof own === 'string' && typeof value === 'string'
-        ? own.toUpperCase() === value.toUpperCase()
+        ? foldCase(own) === foldCase(value)
         : misc.equals(own, value)
     })
   }
@@ -304,7 +305,7 @@ export abstract class ResourceRecord {
    *        lb._dns-sd._udp.<domain>.
    */
   canGoodbye() {
-    const name = this.name.toLowerCase()
+    const name = foldCase(this.name)
     return name.indexOf('._dns-sd._udp.') === -1
   }
 
@@ -512,8 +513,8 @@ export class TXTRecord extends ResourceRecord {
       // "__proto__" cannot be an own key of a plain object: it would replace
       // the object's prototype instead
       const key = keyBytes.toString()
-      if (key === '__proto__' || seen.has(key.toLowerCase())) continue
-      seen.add(key.toLowerCase())
+      if (key === '__proto__' || seen.has(foldCase(key))) continue
+      seen.add(foldCase(key))
 
       let value: Buffer | true | null
       if (eq < 0) value = true

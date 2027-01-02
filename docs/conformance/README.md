@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 88.4 %** (175 of 198 requirements covered by a passing test)
+**Progress: 88.9 %** (176 of 198 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -85,7 +85,7 @@ its paragraph unless the matrix says otherwise.
 | 15.2 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 15.3 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 15.4 | 0 | 0 | 0 | 0 | 1 | 0 |
-| 16 | 5 | 3 | 2 | 0 | 1 | 0 |
+| 16 | 5 | 4 | 1 | 0 | 1 | 0 |
 | 17 | 3 | 2 | 0 | 1 | 1 | 0 |
 | 18 | 0 | 0 | 0 | 0 | 1 | 0 |
 | 18.1 | 6 | 6 | 0 | 0 | 0 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 200 | 175 | 18 | 5 | 74 | 2 |
+| **Total** | 200 | 176 | 17 | 5 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -146,8 +146,7 @@ its paragraph unless the matrix says otherwise.
 | rfc6762-10.4-p5-r1 | informational | lets a client report a stale record, and queries for it twice | new-5: There is no way for a client to report a stale record (reconfirm). |
 | rfc6762-10.4-p6-r1 | MUST | flushes a reported record after ten seconds without an answer | new-5: There is no way for a client to report a stale record (reconfirm). |
 | rfc6762-11-p4-r1 | informational | takes a response sent to the multicast group as coming from the local link, whatever its source address | F-07: A named interface drops multicast packets whose source address is outside its own subnets. |
-| rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
-| rfc6762-16-p6-r2 | informational | matches the case of ASCII letters only, so Möwe and MÖWE are different names | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
+| rfc6762-16-p2-r2 | MUST | writes a name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are not normalised to precomposed UTF-8 (NFC). |
 | rfc6762-18.14-p10-r1 | MUST NOT | does not compress the target of an SRV record in a legacy unicast reply | F-24: Legacy unicast replies compress the target of SRV records. |
 
 ### Applicable but not covered by a test
@@ -221,7 +220,7 @@ its paragraph unless the matrix says otherwise.
 
 | Id | Level | Summary | Finding |
 |---|---|---|---|
-| rfc6763-4.1.3-p3-r1 | MAY | writes an instance name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are compared with Unicode instead of ASCII case folding and are not normalised to NFC. |
+| rfc6763-4.1.3-p3-r1 | MAY | writes an instance name as precomposed UTF-8 (NFC) even when it was given decomposed | F-23: Names are not normalised to precomposed UTF-8 (NFC). |
 | rfc6763-5-p3-r1 | MUST | uses the SRV record with the lowest priority, and picks among equals by weight | new-8: SRV priority and weight are ignored. |
 | rfc6763-6.1-p9-r1 | informational | takes a service with no TXT record as one with an empty TXT record | new-7: A service without a TXT record is never reported as resolved. |
 
