@@ -589,6 +589,24 @@ describe('Advertisement', () => {
     })
   })
 
+  describe('host name responder errors after the start', () => {
+    it('should stop and emit an error when the host name cannot be re-established', async () => {
+      const { ad, responder } = harness('_http._tcp', 1234)
+      const onError = sinon.spy()
+      ad.on('error', onError)
+      sinon.stub(ad as any, '_makeAddressRecords').returns([])
+
+      ;(ad as any)._state = 'started'
+      const advertised = (ad as any)._advertiseHostname()
+      responder.emit('probingComplete')
+      await advertised
+      responder.emit('error', new Error('Could not probe within 1 min'))
+
+      expect(onError).to.have.been.calledOnce
+      expect(ad.state).to.equal('stopped')
+    })
+  })
+
   describe('#_advertiseService()', () => {
     it('should start a Responder w/ the right records & interfaces', () => {
       const { ad, responder } = harness('_http._tcp', 1234)
@@ -957,6 +975,51 @@ describe('Advertisement', () => {
 
       expect(error).to.not.have.been.called
       expect(ad.state).to.equal('started')
+    })
+
+    it('should try an interface again that failed after being active', () => {
+      vi.useFakeTimers()
+      const { ad, children } = fanOut()
+
+      ad.start()
+      children[1]!.emit('active')
+      children[1]!.emit('error', new Error('host name lost'))
+      vi.advanceTimersByTime(59_999)
+      expect(children).to.have.lengthOf(2)
+      vi.advanceTimersByTime(1)
+      expect(children.map((child) => child.name)).to.deep.equal(['Ethernet', 'Wi-Fi', 'Wi-Fi'])
+
+      // failing again, before it is active, does not end the tries
+      children[2]!.emit('error', new Error('still taken'))
+      sleep.emit('wake')
+      expect(children).to.have.lengthOf(4)
+
+      // the try that was waiting for its timer is not made a second time
+      vi.advanceTimersByTime(60_000)
+      expect(children).to.have.lengthOf(4)
+
+      ad.stop(true)
+      vi.useRealTimers()
+    })
+
+    it('should not try an interface again once stopped, or one that never worked', () => {
+      vi.useFakeTimers()
+      const { ad, children } = fanOut()
+
+      ad.start()
+      children[0]!.emit('error', new Error('could not start'))
+      vi.advanceTimersByTime(60_000)
+      expect(children).to.have.lengthOf(2)
+      ad.stop(true)
+
+      ad.start()
+      children[3]!.emit('active')
+      children[3]!.emit('error', new Error('host name lost'))
+      ad.stop(true)
+      vi.advanceTimersByTime(60_000)
+      sleep.emit('wake')
+      expect(children).to.have.lengthOf(4)
+      vi.useRealTimers()
     })
 
     it('should fail once every interface has failed', () => {
