@@ -36,7 +36,7 @@ its paragraph unless the matrix says otherwise.
 
 ## RFC 6762 (Multicast DNS)
 
-**Progress: 95.0 %** (189 of 199 requirements covered by a passing test)
+**Progress: 96.0 %** (191 of 199 requirements covered by a passing test)
 
 | Section | Requirements | Covered | Known gap (fails/todo or marked gap) | Not covered | Not applicable | Deviation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -64,7 +64,7 @@ its paragraph unless the matrix says otherwise.
 | 7.3 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 7.4 | 2 | 2 | 0 | 0 | 1 | 0 |
 | 8 | 1 | 1 | 0 | 0 | 1 | 0 |
-| 8.1 | 11 | 8 | 2 | 0 | 2 | 1 |
+| 8.1 | 11 | 10 | 0 | 0 | 2 | 1 |
 | 8.2 | 8 | 8 | 0 | 0 | 1 | 0 |
 | 8.2.1 | 3 | 3 | 0 | 0 | 1 | 0 |
 | 8.3 | 6 | 6 | 0 | 0 | 1 | 0 |
@@ -118,7 +118,7 @@ its paragraph unless the matrix says otherwise.
 | AppF | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppG | 0 | 0 | 0 | 0 | 1 | 0 |
 | AppH | 0 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | 201 | 189 | 10 | 0 | 74 | 2 |
+| **Total** | 201 | 191 | 8 | 0 | 74 | 2 |
 
 ### Deliberate deviations
 
@@ -133,8 +133,6 @@ its paragraph unless the matrix says otherwise.
 |---|---|---|---|
 | rfc6762-6.4-p1-r1 | SHOULD | aggregates the answers to two queries that arrive close together into one response | F-17: Responses that are pending at the same time are not aggregated into one. |
 | rfc6762-6-p16-r1 | MUST | ignores a unicast response that does not answer a recent QU question of its own | F-22: Unicast responses are accepted although no QU question asked for them. |
-| rfc6762-8.1-p8-r2 | MUST | ignores an apparent conflict that arrives before its first probe | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
-| rfc6762-8.1-p8-r3 | MUST | takes any answer with the probed name for a conflict, whatever its type | F-18: While probing, conflicts before the first probe count, and answers of another record type do not. |
 | rfc6762-8.4-p3-r1 | SHOULD NOT | does not update its records more than ten times a minute | new-4: Record updates are not limited to ten a minute. |
 | rfc6762-10.3-p1-r1 | informational | flushes the records it learned on an interface when the interface changes its network | F-21: The records learned on an interface are not flushed when its network changes. |
 | rfc6762-10.4-p5-r1 | informational | lets a client report a stale record, and queries for it twice | new-5: There is no way for a client to report a stale record (reconfirm). |

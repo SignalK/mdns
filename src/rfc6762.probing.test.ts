@@ -169,41 +169,35 @@ describe('RFC 6762 8 and 9 probing, announcing and conflicts', () => {
       expect(s.probes('boat-2.local.').length).to.be.greaterThan(0)
     })
 
-    it.fails(
-      '[rfc6762-8.1-p8-r2] ignores an apparent conflict that arrives before its first probe',
-      async () => {
-        sinon.stub(Math, 'random').returns(0.999) // first probe after about 250 ms
-        s = starting()
-        await vi.advanceTimersByTimeAsync(50)
-        expect(s.probes()).to.have.lengthOf(0)
-        s.receive(response([aRecord('192.168.0.77')]))
-        await vi.advanceTimersByTimeAsync(10_000)
+    it('[rfc6762-8.1-p8-r2] ignores an apparent conflict that arrives before its first probe', async () => {
+      sinon.stub(Math, 'random').returns(0.999) // first probe after about 250 ms
+      s = starting()
+      await vi.advanceTimersByTimeAsync(50)
+      expect(s.probes()).to.have.lengthOf(0)
+      s.receive(response([aRecord('192.168.0.77')]))
+      await vi.advanceTimersByTimeAsync(10_000)
 
-        expect(s.renamed).to.not.include('boat-2.local.')
-      }
-    )
+      expect(s.renamed).to.not.include('boat-2.local.')
+    })
 
-    it.fails(
-      '[rfc6762-8.1-p8-r3] takes any answer with the probed name for a conflict, whatever its type',
-      async () => {
-        // the probe asks for ANY: another host owning the name for AAAA only is a conflict too
-        sinon.stub(Math, 'random').returns(0.5)
-        s = starting()
-        await vi.advanceTimersByTimeAsync(300)
-        s.receive(
-          response([
-            new (await import('./ResourceRecord.js')).AAAARecord({
-              name: 'boat.local.',
-              address: 'fe80::1',
-              ttl: 120
-            })
-          ])
-        )
-        await vi.advanceTimersByTimeAsync(10_000)
+    it('[rfc6762-8.1-p8-r3] takes any answer with the probed name for a conflict, whatever its type', async () => {
+      // the probe asks for ANY: another host owning the name for AAAA only is a conflict too
+      sinon.stub(Math, 'random').returns(0.5)
+      s = starting()
+      await vi.advanceTimersByTimeAsync(300)
+      s.receive(
+        response([
+          new (await import('./ResourceRecord.js')).AAAARecord({
+            name: 'boat.local.',
+            address: 'fe80::1',
+            ttl: 120
+          })
+        ])
+      )
+      await vi.advanceTimersByTimeAsync(10_000)
 
-        expect(s.renamed).to.include('boat-2.local.')
-      }
-    )
+      expect(s.renamed).to.include('boat-2.local.')
+    })
 
     it('[rfc6762-8.1-p9-r1] [rfc6762-9-p14-r1] waits at least five seconds between probes after fifteen conflicts in ten seconds', async () => {
       sinon.stub(Math, 'random').returns(0)

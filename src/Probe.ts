@@ -230,7 +230,18 @@ export class Probe extends EventEmitter {
     // answers from this machine (Bonjour/Avahi, our own bridged copies) are no conflict
     if (packet.isLocal()) return
 
-    const conflicts = this._authorities.getConflicts(incoming)
+    // what arrives before the first probe answers someone else (section 8.1)
+    if (!this._numProbesSent) return
+
+    // the probe asks for any type: a record of a probed name that is not one
+    // of ours means another host has the name, whatever its type
+    const names = new Set(this._authorities.toArray().map((record) => foldCase(record.name)))
+    const conflicts = incoming
+      .toArray()
+      .filter(
+        (record) =>
+          record.ttl > 0 && names.has(foldCase(record.name)) && !this._authorities.has(record)
+      )
     const hasConflict = conflicts.length && !this._bridgeable.hasEach(conflicts)
 
     // a conflicting response from an authoritative responder is fatal and means

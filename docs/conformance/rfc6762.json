@@ -4,7 +4,6 @@
   "findings": {
     "F-07": "A named interface drops multicast packets whose source address is outside its own subnets.",
     "F-17": "Responses that are pending at the same time are not aggregated into one.",
-    "F-18": "While probing, conflicts before the first probe count, and answers of another record type do not.",
     "F-21": "The records learned on an interface are not flushed when its network changes.",
     "F-22": "Unicast responses are accepted although no QU question asked for them.",
     "F-23": "Names are not normalised to precomposed UTF-8 (NFC).",
@@ -1410,8 +1409,7 @@
       "paragraph": 8,
       "summary": "ignores an apparent conflict that arrives before its first probe",
       "level": "MUST",
-      "applicability": "gap",
-      "finding": "F-18",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.probing.test.ts :: ignores an apparent conflict that arrives before its first probe"
@@ -1423,8 +1421,7 @@
       "paragraph": 8,
       "summary": "takes any answer with the probed name for a conflict, whatever its type",
       "level": "MUST",
-      "applicability": "gap",
-      "finding": "F-18",
+      "applicability": "implemented",
       "reviewed": true,
       "tests": [
         "rfc6762.probing.test.ts :: takes any answer with the probed name for a conflict, whatever its type"

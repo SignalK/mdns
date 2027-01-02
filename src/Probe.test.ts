@@ -146,6 +146,7 @@ describe('Probe', function () {
       'should emit conflict if conflicting records are found',
       withDone((done) => {
         const probe = new Probe(intf, offswitch)
+        ;(probe as any)._numProbesSent = 1 // it has started to ask
         probe.add(C)
         probe.bridgeable([C])
 
@@ -160,6 +161,7 @@ describe('Probe', function () {
 
     it('should ignore conflicting answers from this machine (Bonjour/Avahi)', function () {
       const probe = new Probe(intf, offswitch)
+      ;(probe as any)._numProbesSent = 1 // it has started to ask
       probe.add(C)
 
       const incomingPacket = new Packet()
@@ -174,6 +176,7 @@ describe('Probe', function () {
 
     it('should ignore "conflicts" if packet was bridged', function () {
       const probe = new Probe(intf, offswitch)
+      ;(probe as any)._numProbesSent = 1 // it has started to ask
       probe.add(C)
       probe.bridgeable([C, conflict]) // <-- in the set, on another interface
 
@@ -188,6 +191,7 @@ describe('Probe', function () {
 
     it('should do nothing if no conflicting records were found', function () {
       const probe = new Probe(intf, offswitch)
+      ;(probe as any)._numProbesSent = 1 // it has started to ask
       probe.add(A)
       probe.bridgeable([A])
 
@@ -204,6 +208,7 @@ describe('Probe', function () {
       'should complete early if incoming records match ALL probes',
       withDone((done) => {
         const probe = new Probe(intf, offswitch)
+        ;(probe as any)._numProbesSent = 1 // it has started to ask
         probe.add([A, B])
         probe.bridgeable([A, B])
 
@@ -221,6 +226,7 @@ describe('Probe', function () {
 
     it('should NOT complete early on a goodbye for the records', function () {
       const probe = new Probe(intf, offswitch)
+      ;(probe as any)._numProbesSent = 1 // it has started to ask
       probe.add([A, B])
       probe.bridgeable([A, B])
 
@@ -240,6 +246,7 @@ describe('Probe', function () {
 
     it('should NOT complete early when the records only come as additionals', function () {
       const probe = new Probe(intf, offswitch)
+      ;(probe as any)._numProbesSent = 1 // it has started to ask
       probe.add([A, B])
       probe.bridgeable([A, B])
 
@@ -256,6 +263,7 @@ describe('Probe', function () {
 
     it('should NOT complete early if incoming does not match ALL probes', function () {
       const probe = new Probe(intf, offswitch)
+      ;(probe as any)._numProbesSent = 1 // it has started to ask
       probe.add([A, B])
       probe.bridgeable([A, B])
 
@@ -270,6 +278,7 @@ describe('Probe', function () {
 
     it('should do nothing if stopped', function () {
       const probe = new Probe(intf, offswitch)
+      ;(probe as any)._numProbesSent = 1 // it has started to ask
       probe.add(C)
       probe.bridgeable([C])
       probe.stop()
